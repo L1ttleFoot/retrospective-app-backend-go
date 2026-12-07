@@ -1,19 +1,50 @@
 name: CI
 
 on:
-  push:
   pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  test-and-build:
+    name: Test & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache: true
 
-      - run: go build ./...
-      - run: go vet ./...
-      - run: go test ./...
+      - name: Vet
+        run: go vet ./...
+
+      - name: Unit tests
+        run: go test -race ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Notify
+        if: >-
+          !cancelled() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: appleboy/telegram-action@v1.1.2
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          socks5: ${{ secrets.SOCKS5_PROXY }}
+          message: |
+            CI.
+            Статус: ${{ job.status == 'success' && '✅ Успешно' || '❌ Ошибка' }}
+            Ветка: ${{ github.head_ref || github.ref_name }}
+            Автор: ${{ github.actor }}
+            Посмотреть: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
