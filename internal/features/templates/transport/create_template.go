@@ -7,7 +7,6 @@ import (
 	core_request "golang-clean-server/internal/core/transport/request"
 	core_response "golang-clean-server/internal/core/transport/response"
 	"net/http"
-	"time"
 )
 
 type SectionItemRequest struct {
@@ -27,10 +26,9 @@ type SectionItemResponse struct {
 }
 
 type CreateTemplateResponse struct {
-	ID        string                `json:"id"`
-	Title     string                `json:"title"`
-	Sections  []SectionItemResponse `json:"sections"`
-	CreatedAt time.Time             `json:"created_at"`
+	ID       string                `json:"id"`
+	Title    string                `json:"title"`
+	Sections []SectionItemResponse `json:"sections"`
 }
 
 func (h *TemplatesHandler) CreateTemplate(w http.ResponseWriter, r *http.Request) {
@@ -69,17 +67,17 @@ func (h *TemplatesHandler) CreateTemplate(w http.ResponseWriter, r *http.Request
 	}
 
 	response := CreateTemplateResponse{
-		ID:        domainTemplates.ID,
-		Title:     domainTemplates.Title,
-		Sections:  make([]SectionItemResponse, 0, len(domainTemplates.Sections)),
-		CreatedAt: domainTemplates.CreatedAt,
+		ID:       domainTemplates.ID,
+		Title:    domainTemplates.Title,
+		Sections: make([]SectionItemResponse, 0, len(domainTemplates.Sections)),
 	}
 
 	for _, v := range domainTemplates.Sections {
-
-		newSectionTemplate := SectionItemResponse{ID: v.ID, Title: v.Title, Color: v.Color}
-
-		response.Sections = append(response.Sections, newSectionTemplate)
+		response.Sections = append(response.Sections, SectionItemResponse{
+			ID:    v.ID,
+			Title: v.Title,
+			Color: v.Color,
+		})
 	}
 
 	responseHandler.JsonResponse(response, http.StatusCreated)

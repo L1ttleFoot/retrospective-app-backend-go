@@ -10,6 +10,11 @@ import (
 	"time"
 )
 
+type PatchMessageRequest struct {
+	Text      core_types.Nullable[string] `json:"text"`
+	SectionID core_types.Nullable[string] `json:"sectionId"`
+}
+
 type PatchMessageResponse struct {
 	ID        string     `json:"id"`
 	Text      string     `json:"text"`
@@ -18,11 +23,6 @@ type PatchMessageResponse struct {
 	UpdatedAt time.Time  `json:"updatedAt"`
 	PinnedAt  *time.Time `json:"pinnedAt"`
 	SectionId string     `json:"sectionId"`
-}
-
-type PatchMessageRequest struct {
-	Text      core_types.Nullable[string] `json:"text"`
-	SectionID core_types.Nullable[string] `json:"sectionId"`
 }
 
 func (h *MessagesHandler) PatchMessage(w http.ResponseWriter, r *http.Request) {

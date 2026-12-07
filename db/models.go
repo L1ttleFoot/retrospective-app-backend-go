@@ -27,10 +27,9 @@ type Message struct {
 }
 
 type MessagesReaction struct {
-	ID         string    `json:"id"`
-	AuthorID   string    `json:"author_id"`
-	ReactionID int32     `json:"reaction_id"`
 	MessageID  string    `json:"message_id"`
+	ReactionID int32     `json:"reaction_id"`
+	AuthorID   string    `json:"author_id"`
 	CreatedAt  time.Time `json:"created_at"`
 }
 
@@ -75,7 +74,7 @@ type TemplatesSection struct {
 	ID         string `json:"id"`
 	Title      string `json:"title"`
 	Color      string `json:"color"`
-	Templateid string `json:"templateid"`
+	TemplateID string `json:"template_id"`
 }
 
 type User struct {
