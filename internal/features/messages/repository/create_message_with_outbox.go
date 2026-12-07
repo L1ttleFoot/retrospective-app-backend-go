@@ -71,7 +71,7 @@ func (r *MessagesRepository) CreateMessageWithOutbox(ctx context.Context, messag
 	}
 
 	if err := tx.Commit(ctx); err != nil {
-		return domain.Message{}, fmt.Errorf("commit: %w", err)
+		return domain.Message{}, fmt.Errorf("commit tx: %w", err)
 	}
 
 	messageDomain := domain.NewMessage(

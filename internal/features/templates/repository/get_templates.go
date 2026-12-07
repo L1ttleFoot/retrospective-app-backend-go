@@ -12,33 +12,47 @@ func (r *TemplatesRepository) GetTemplates(ctx context.Context, ownerId string) 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	var templateDomains []domain.Template
-
-	query := `
-		SELECT id, title, created_at
-		FROM templates
-		WHERE author_id=$1
-		ORDER BY created_at
-	`
-
-	rows, err := r.pool.Query(ctx, query, ownerId)
+	rows, err := r.q.GetTemplates(ctx, ownerId)
 	if err != nil {
-		return []domain.Template{}, fmt.Errorf("pool error: %w", err)
+		return nil, fmt.Errorf("get templates by author id: %w", err)
 	}
-	defer rows.Close()
 
-	for rows.Next() {
-		var t domain.Template
+	if len(rows) == 0 {
+		return []domain.Template{}, nil
+	}
 
-		if err := rows.Scan(&t.ID, &t.Title, &t.CreatedAt); err != nil {
+	templateIDs := make([]string, 0, len(rows))
 
+	for _, t := range rows {
+		templateIDs = append(templateIDs, t.ID)
+	}
+
+	secRows, err := r.q.GetSectionsByTemplateId(ctx, templateIDs)
+	if err != nil {
+		return nil, fmt.Errorf("get sections_templates by author id: %w", err)
+	}
+
+	sectionsByTemplate := make(map[string][]domain.TemplateSection, len(rows))
+	for _, s := range secRows {
+		sectionsByTemplate[s.TemplateID] = append(sectionsByTemplate[s.TemplateID], domain.TemplateSection{
+			ID:    s.ID,
+			Title: s.Title,
+			Color: s.Color,
+		})
+	}
+
+	templateDomains := make([]domain.Template, 0, len(rows))
+	for _, t := range rows {
+		sections := sectionsByTemplate[t.ID]
+		if sections == nil {
+			sections = make([]domain.TemplateSection, 0)
 		}
-
-		templateDomains = append(templateDomains, t)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("next rows: %w", err)
+		templateDomains = append(templateDomains, domain.Template{
+			ID:        t.ID,
+			Title:     t.Title,
+			CreatedAt: t.CreatedAt,
+			Sections:  sections,
+		})
 	}
 
 	return templateDomains, nil

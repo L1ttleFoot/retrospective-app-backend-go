@@ -158,8 +158,6 @@ services:
     restart: unless-stopped
     ports: 
       - "3000:80"
-    depends_on:
-      - go-app
 
   rabbitmq:
     image: rabbitmq:4-management

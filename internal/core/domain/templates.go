@@ -15,9 +15,10 @@ type Template struct {
 }
 
 type TemplateSection struct {
-	ID    string
-	Title string
-	Color string
+	ID         string
+	Title      string
+	Color      string
+	TemplateId string
 }
 
 func NewTemplate(
