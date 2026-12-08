@@ -7,5 +7,6 @@ var (
 	ErrInvalidArgument = errors.New("invalid_argument")
 	ErrUnauthorized    = errors.New("unauthorized")
 	ErrForbidden       = errors.New("forbidden")
+	ErrConflict        = errors.New("conflict")
 	ErrInternal        = errors.New("internal_server_error")
 )

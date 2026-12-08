@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -37,7 +38,7 @@ func (r *SectionsRepository) CreateSections(ctx context.Context, sections []doma
 
 		err := br.QueryRow().Scan(&s.ID, &s.CreatedAt)
 		if err != nil {
-			return nil, fmt.Errorf("scany error at index %d: %w", i, err)
+			return nil, core_errors.FromPG(fmt.Errorf("scan section at index %d: %w", i, err))
 		}
 
 		domainSections = append(domainSections, domain.NewSection(s.ID, v.Title, v.Color, v.BoardID, s.CreatedAt))

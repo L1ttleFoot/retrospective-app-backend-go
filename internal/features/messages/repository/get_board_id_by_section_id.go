@@ -3,6 +3,7 @@ package messages_repository
 import (
 	"context"
 	"fmt"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 )
 
@@ -20,7 +21,7 @@ func (r *MessagesRepository) GetBoardIdBySectionId(ctx context.Context, sectionI
 	var boardId string
 
 	if err := r.pool.QueryRow(ctx, query, sectionId).Scan(&boardId); err != nil {
-		return "", fmt.Errorf("get board id by section id: %w", err)
+		return "", core_errors.FromPG(fmt.Errorf("get board id by section id: %w", err))
 	}
 
 	return boardId, nil

@@ -7,6 +7,7 @@ import (
 	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_response "golang-clean-server/internal/core/transport/response"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -157,7 +158,7 @@ var httpDuration = promauto.NewHistogramVec(prometheus.HistogramOpts{
 var httpRequestsTotal = promauto.NewCounterVec(prometheus.CounterOpts{
 	Name: "http_requests_total",
 	Help: "Общее количество HTTP запросов",
-}, []string{"path", "method"})
+}, []string{"path", "method", "status"})
 
 func Metrics() Middleware {
 	return func(next http.Handler) http.Handler {
@@ -169,12 +170,14 @@ func Metrics() Middleware {
 
 			start := time.Now()
 
-			next.ServeHTTP(w, r)
+			rw := core_response.NewResponseWriter(w)
+
+			next.ServeHTTP(rw, r)
 
 			duration := time.Since(start).Seconds()
 
 			httpDuration.WithLabelValues(r.URL.Path, r.Method).Observe(duration)
-			httpRequestsTotal.WithLabelValues(r.URL.Path, r.Method).Inc()
+			httpRequestsTotal.WithLabelValues(r.URL.Path, r.Method, strconv.Itoa(rw.GetStatusCode())).Inc()
 		})
 	}
 }

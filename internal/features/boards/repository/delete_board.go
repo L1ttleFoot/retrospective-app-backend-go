@@ -2,12 +2,9 @@ package boards_repository
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	core_errors "golang-clean-server/internal/core/errors"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 func (r *BoardsRepository) DeleteBoard(ctx context.Context, boardId string) error {
@@ -26,11 +23,7 @@ func (r *BoardsRepository) DeleteBoard(ctx context.Context, boardId string) erro
 	err := r.pool.QueryRow(ctx, query, boardId).Scan(&ownerId)
 
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return fmt.Errorf("board with id %s not found: %w", boardId, core_errors.ErrNotFound)
-		}
-
-		return fmt.Errorf("failed to delete board: %w", err)
+		return core_errors.FromPG(fmt.Errorf("board with id %s: %w", boardId, err))
 	}
 
 	cacheKey := fmt.Sprintf("board:owner:%s", ownerId)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 )
 
@@ -32,11 +33,8 @@ func (r *MessagesRepository) PatchMessage(ctx context.Context, message domain.Me
 		&messageDomain.PinnedAt,
 		&messageDomain.SectionID,
 	); err != nil {
-		return domain.Message{}, fmt.Errorf("scarn error: %w", err)
+		return domain.Message{}, core_errors.FromPG(fmt.Errorf("scan error: %w", err))
 	}
-
-	fmt.Printf("message: %+v", message)
-	fmt.Printf("messageDomain: %+v", messageDomain)
 
 	return messageDomain, nil
 }

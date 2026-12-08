@@ -19,11 +19,11 @@ func (r *TemplatesRepository) DeleteTemplate(ctx context.Context, templateId str
 
 	cmdTag, err := r.pool.Exec(ctx, query, templateId)
 	if err != nil {
-		return fmt.Errorf("failed to delete user: %w", err)
+		return core_errors.FromPG(fmt.Errorf("failed to delete template: %w", err))
 	}
 
 	if cmdTag.RowsAffected() == 0 {
-		return fmt.Errorf("user with id %s not found: %w", templateId, core_errors.ErrNotFound)
+		return fmt.Errorf("template with id %s not found: %w", templateId, core_errors.ErrNotFound)
 	}
 
 	return nil

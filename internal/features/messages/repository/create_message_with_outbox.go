@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"golang-clean-server/db"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -44,7 +45,7 @@ func (r *MessagesRepository) CreateMessageWithOutbox(ctx context.Context, messag
 		SectionID: message.SectionID,
 	})
 	if err != nil {
-		return domain.Message{}, fmt.Errorf("create message: %w", err)
+		return domain.Message{}, core_errors.FromPG(fmt.Errorf("create message: %w", err))
 	}
 
 	payload, err := json.Marshal(MessageEvent{

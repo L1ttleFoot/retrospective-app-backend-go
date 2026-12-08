@@ -48,6 +48,9 @@ func (h *ResponseHandler) ErrorResponse(err error, message string) {
 	case errors.Is(err, core_errors.ErrNotFound):
 		statusCode = http.StatusNotFound
 		clientErrorText = "Ресурс не найден"
+	case errors.Is(err, core_errors.ErrConflict):
+		statusCode = http.StatusConflict
+		clientErrorText = "Ресурс уже существует"
 	default:
 		statusCode = http.StatusInternalServerError
 		clientErrorText = "Внутренняя ошибка сервера"

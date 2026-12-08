@@ -2,8 +2,10 @@ package users_service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	"time"
 )
@@ -20,13 +22,16 @@ func (s *UsersService) LoginUser(ctx context.Context, user domain.User) (domain.
 	}
 
 	domainUser, err := s.usersRepository.GetUserByUsername(ctx, user.Username)
-
 	if err != nil {
+		if errors.Is(err, core_errors.ErrNotFound) {
+			return domain.User{}, fmt.Errorf("incorrect user data: %w", core_errors.ErrUnauthorized)
+		}
+
 		return domain.User{}, fmt.Errorf("get user: %w", err)
 	}
 
 	if err := s.hasher.Compare(domainUser.Password, user.Password); err != nil {
-		return domain.User{}, fmt.Errorf("incorrect user data: %w", err)
+		return domain.User{}, fmt.Errorf("incorrect user data: %w", core_errors.ErrUnauthorized)
 	}
 
 	accessClaims := core_service_tokens.TokenClaims{

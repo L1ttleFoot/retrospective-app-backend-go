@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 )
 
@@ -21,7 +22,7 @@ func (r *BoardsRepository) CreateBoard(ctx context.Context, board domain.Board) 
 	row := r.pool.QueryRow(ctx, query, board.Title, board.OwnerID)
 
 	if err := row.Scan(&board.ID, &board.CreatedAt); err != nil {
-		return domain.Board{}, fmt.Errorf("board scan error: %w", err)
+		return domain.Board{}, core_errors.FromPG(fmt.Errorf("board scan error: %w", err))
 	}
 
 	boardDomain := domain.NewBoard(board.ID, board.Title, board.OwnerID, board.CreatedAt)

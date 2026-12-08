@@ -19,11 +19,11 @@ func (r *MessagesRepository) DeleteMessage(ctx context.Context, messageId string
 
 	cmdTag, err := r.pool.Exec(ctx, query, messageId)
 	if err != nil {
-		return fmt.Errorf("failed to delete user: %w", err)
+		return core_errors.FromPG(fmt.Errorf("failed to delete message: %w", err))
 	}
 
 	if cmdTag.RowsAffected() == 0 {
-		return fmt.Errorf("user with id %s not found: %w", messageId, core_errors.ErrNotFound)
+		return fmt.Errorf("message with id %s not found: %w", messageId, core_errors.ErrNotFound)
 	}
 
 	return nil

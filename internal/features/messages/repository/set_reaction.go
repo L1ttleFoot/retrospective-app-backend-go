@@ -3,6 +3,7 @@ package messages_repository
 import (
 	"context"
 	"fmt"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 )
 
@@ -32,7 +33,7 @@ func (r *MessagesRepository) SetReaction(ctx context.Context, reactionName, mess
 	_, err := r.pool.Exec(ctx, query, reactionName, messageId, authorId)
 
 	if err != nil {
-		return fmt.Errorf("failed to set reaction: %w", err)
+		return core_errors.FromPG(fmt.Errorf("failed to set reaction: %w", err))
 	}
 
 	return nil

@@ -2,13 +2,10 @@ package user_repository
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
 	core_errors "golang-clean-server/internal/core/errors"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 func (r *UsersRepository) GetUser(ctx context.Context, userId string) (domain.User, error) {
@@ -32,15 +29,7 @@ func (r *UsersRepository) GetUser(ctx context.Context, userId string) (domain.Us
 	var roles []string
 
 	if err := row.Scan(&userModel.Username, &roles); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return domain.User{}, fmt.Errorf(
-				"user with id=%s: %w",
-				userId,
-				core_errors.ErrNotFound,
-			)
-		}
-
-		return domain.User{}, fmt.Errorf("scan error: %w", err)
+		return domain.User{}, core_errors.FromPG(fmt.Errorf("user with id=%s: %w", userId, err))
 	}
 
 	userDomain := domain.NewUser(

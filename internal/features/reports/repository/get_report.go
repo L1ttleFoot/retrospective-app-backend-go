@@ -2,13 +2,10 @@ package reports_repository
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
 	core_errors "golang-clean-server/internal/core/errors"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 func (r *ReportsRepository) GetBoardInfo(ctx context.Context, boardId string) (domain.ReportBoardInfo, error) {
@@ -17,10 +14,7 @@ func (r *ReportsRepository) GetBoardInfo(ctx context.Context, boardId string) (d
 
 	row, err := r.q.GetBoardById(ctx, boardId)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return domain.ReportBoardInfo{}, fmt.Errorf("board with id %s not found: %w", boardId, core_errors.ErrNotFound)
-		}
-		return domain.ReportBoardInfo{}, fmt.Errorf("get board info: %w", err)
+		return domain.ReportBoardInfo{}, core_errors.FromPG(fmt.Errorf("board with id %s: %w", boardId, err))
 	}
 
 	return domain.ReportBoardInfo{
