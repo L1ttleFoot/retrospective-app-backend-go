@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 )
 
@@ -28,7 +29,7 @@ func (r *UsersRepository) GetUserByUsername(ctx context.Context, username string
 	var roles []string
 
 	if err := row.Scan(&userModel.ID, &userModel.Password, &roles); err != nil {
-		return domain.User{}, fmt.Errorf("scan error: %w", err)
+		return domain.User{}, core_errors.FromPG(fmt.Errorf("scan error: %w", err))
 	}
 
 	userDomain := domain.NewUser(

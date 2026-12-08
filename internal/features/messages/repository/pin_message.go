@@ -20,7 +20,7 @@ func (r *MessagesRepository) PinMessage(ctx context.Context, messageId string) e
 
 	cmdTag, err := r.pool.Exec(ctx, query, messageId)
 	if err != nil {
-		return fmt.Errorf("failed to pin message: %w", err)
+		return core_errors.FromPG(fmt.Errorf("failed to pin message: %w", err))
 	}
 
 	if cmdTag.RowsAffected() == 0 {
@@ -43,7 +43,7 @@ func (r *MessagesRepository) UnpinMessage(ctx context.Context, messageId string)
 
 	cmdTag, err := r.pool.Exec(ctx, query, messageId)
 	if err != nil {
-		return fmt.Errorf("failed to pin message: %w", err)
+		return core_errors.FromPG(fmt.Errorf("failed to unpin message: %w", err))
 	}
 
 	if cmdTag.RowsAffected() == 0 {

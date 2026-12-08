@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 )
 
@@ -24,7 +25,7 @@ func (r *UsersRepository) PatchUser(ctx context.Context, userId string, user dom
 	var userModel UserModel
 
 	if err := row.Scan(&userModel.ID, &userModel.Username); err != nil {
-		return domain.User{}, fmt.Errorf("scarn error: %w", err)
+		return domain.User{}, core_errors.FromPG(fmt.Errorf("scan error: %w", err))
 	}
 
 	userDomain := domain.NewUser(

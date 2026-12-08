@@ -2,13 +2,10 @@ package messages_repository
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
 	core_errors "golang-clean-server/internal/core/errors"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 func (r *MessagesRepository) GetMessageById(ctx context.Context, messageId string) (domain.Message, error) {
@@ -37,14 +34,7 @@ func (r *MessagesRepository) GetMessageById(ctx context.Context, messageId strin
 	)
 
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return domain.Message{}, fmt.Errorf(
-				"message with id=%s: %w",
-				messageId,
-				core_errors.ErrNotFound,
-			)
-		}
-		return domain.Message{}, fmt.Errorf("scan message row: %w", err)
+		return domain.Message{}, core_errors.FromPG(fmt.Errorf("message with id=%s: %w", messageId, err))
 	}
 
 	return messageDomain, nil

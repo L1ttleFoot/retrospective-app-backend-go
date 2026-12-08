@@ -36,26 +36,26 @@ func (h *UsersHandler) Routes() []core_server.Route {
 			Path:    "/auth/register",
 			Handler: h.CreateUser,
 		},
-		{
+		/* {
 			Method:  http.MethodGet,
 			Path:    "/users/{id}",
 			Handler: h.GetUser,
-		},
-		{
+		}, */
+		/* {
 			Method:  http.MethodDelete,
 			Path:    "/users/{id}",
 			Handler: h.DeleteUser,
-		},
+		}, */
 		{
 			Method:  http.MethodPost,
 			Path:    "/auth/login",
 			Handler: h.LoginUser,
 		},
-		{
+		/* {
 			Method:  http.MethodPatch,
 			Path:    "/users/{id}",
 			Handler: h.PatchUser,
-		},
+		}, */
 		{
 			Method:  http.MethodGet,
 			Path:    "/auth/refresh",

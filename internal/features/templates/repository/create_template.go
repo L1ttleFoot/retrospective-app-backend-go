@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -28,7 +29,7 @@ func (r *TemplatesRepository) CreateTemplate(ctx context.Context, template domai
 
 	row := tx.QueryRow(ctx, queryTemplates, template.Title, template.AuthorID)
 	if err := row.Scan(&template.ID, &template.CreatedAt); err != nil {
-		return domain.Template{}, fmt.Errorf("template scan error: %w", err)
+		return domain.Template{}, core_errors.FromPG(fmt.Errorf("template scan error: %w", err))
 	}
 
 	batch := &pgx.Batch{}
@@ -48,13 +49,13 @@ func (r *TemplatesRepository) CreateTemplate(ctx context.Context, template domai
 	for i := range template.Sections {
 		if err := br.QueryRow().Scan(&template.Sections[i].ID); err != nil {
 			br.Close()
-			return domain.Template{}, fmt.Errorf("section[%d] scan error: %w", i, err)
+			return domain.Template{}, core_errors.FromPG(fmt.Errorf("section[%d] scan error: %w", i, err))
 		}
 
 	}
 
 	if err := br.Close(); err != nil {
-		return domain.Template{}, fmt.Errorf("batch close: %w", err)
+		return domain.Template{}, core_errors.FromPG(fmt.Errorf("batch close: %w", err))
 	}
 
 	if err := tx.Commit(ctx); err != nil {

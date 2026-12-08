@@ -2,12 +2,9 @@ package boards_repository
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	core_errors "golang-clean-server/internal/core/errors"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 func (r *BoardsRepository) GetBoardOwnerId(ctx context.Context, boardId string) (string, error) {
@@ -25,11 +22,7 @@ func (r *BoardsRepository) GetBoardOwnerId(ctx context.Context, boardId string) 
 
 	err := r.pool.QueryRow(ctx, query, boardId).Scan(&ownerId)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return "", fmt.Errorf("board with id %s not found: %w", boardId, core_errors.ErrNotFound)
-		}
-
-		return "", fmt.Errorf("failed to get board owner: %w", err)
+		return "", core_errors.FromPG(fmt.Errorf("board with id %s: %w", boardId, err))
 	}
 
 	return ownerId, nil
