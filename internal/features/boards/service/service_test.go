@@ -13,12 +13,14 @@ import (
 type mockBoardsRepository struct {
 	boards   map[string]domain.Board
 	sections map[string]domain.Section
+	locked   map[string]bool
 }
 
 func newMockBoardsRepository() *mockBoardsRepository {
 	return &mockBoardsRepository{
 		boards:   make(map[string]domain.Board),
 		sections: make(map[string]domain.Section),
+		locked:   make(map[string]bool),
 	}
 }
 
@@ -62,7 +64,7 @@ func (b *mockBoardsRepository) GetBoardOwnerId(ctx context.Context, boardId stri
 	return board.OwnerID, nil
 }
 
-func (b *mockBoardsRepository) GetSections(ctx context.Context, boardId string) ([]domain.Section, error) {
+func (b *mockBoardsRepository) GetSectionsByBoardId(ctx context.Context, boardId string) ([]domain.Section, error) {
 	var result []domain.Section
 
 	for _, s := range b.sections {
@@ -72,6 +74,26 @@ func (b *mockBoardsRepository) GetSections(ctx context.Context, boardId string) 
 	}
 
 	return result, nil
+}
+
+func (b *mockBoardsRepository) LockBoard(ctx context.Context, boardId string) error {
+	if _, ok := b.boards[boardId]; !ok {
+		return core_errors.ErrNotFound
+	}
+
+	b.locked[boardId] = true
+
+	return nil
+}
+
+func (b *mockBoardsRepository) UnlockBoard(ctx context.Context, boardId string) error {
+	if _, ok := b.boards[boardId]; !ok {
+		return core_errors.ErrNotFound
+	}
+
+	b.locked[boardId] = false
+
+	return nil
 }
 
 func timeNow() time.Time {
@@ -149,32 +171,102 @@ func TestBoardsService_GetBoardsByOwnderId(t *testing.T) {
 	require.Contains(t, []string{"test-title-1", "test-title-2"}, result[1].Title)
 }
 
+func TestBoardsService_GetBoard(t *testing.T) {
+	mockRepo := newMockBoardsRepository()
+
+	mockRepo.boards["1"] = domain.Board{ID: "1", Title: "board-title", OwnerID: "owner-1", CreatedAt: timeNow(), IsLocked: true}
+
+	service := NewBoardsService(mockRepo)
+
+	board, err := service.GetBoard(context.Background(), "1")
+
+	require.NoError(t, err)
+	require.Equal(t, "board-title", board.Title)
+	require.True(t, board.IsLocked)
+}
+
+func TestBoardsService_GetBoard_NotFound(t *testing.T) {
+	mockRepo := newMockBoardsRepository()
+
+	service := NewBoardsService(mockRepo)
+
+	board, err := service.GetBoard(context.Background(), "missing")
+
+	require.ErrorIs(t, err, core_errors.ErrNotFound)
+	require.Empty(t, board)
+}
+
 func TestBoardsService_GetSections(t *testing.T) {
 	mockRepo := newMockBoardsRepository()
 
-	mockRepo.boards["1"] = domain.NewBoard("1", "board-title", "owner-1", timeNow())
 	mockRepo.sections["1"] = domain.NewSection("1", "test-title-1", "red", "1", timeNow())
 	mockRepo.sections["2"] = domain.NewSection("2", "test-title-2", "green", "1", timeNow())
 	mockRepo.sections["3"] = domain.NewSection("1", "test-title-1", "blue", "2", timeNow())
 
 	service := NewBoardsService(mockRepo)
 
-	boardTitle, result, err := service.GetSections(context.Background(), "1")
+	result, err := service.GetSections(context.Background(), "1")
 
 	require.NoError(t, err)
-	require.Equal(t, "board-title", boardTitle)
 	require.Equal(t, 2, len(result))
 	require.Contains(t, []string{"test-title-1", "test-title-2"}, result[0].Title)
 	require.Contains(t, []string{"test-title-1", "test-title-2"}, result[1].Title)
 }
 
-func TestBoardsService_GetSections_BoardNotFound(t *testing.T) {
+func TestBoardsService_LockBoard_Owner(t *testing.T) {
 	mockRepo := newMockBoardsRepository()
+	mockRepo.boards["1"] = domain.NewBoard("1", "title", "owner-1", timeNow())
 
 	service := NewBoardsService(mockRepo)
 
-	_, result, err := service.GetSections(context.Background(), "missing")
+	err := service.LockBoard(context.Background(), "1", "owner-1")
+
+	require.NoError(t, err)
+	require.True(t, mockRepo.locked["1"])
+}
+
+func TestBoardsService_LockBoard_NotOwner(t *testing.T) {
+	mockRepo := newMockBoardsRepository()
+	mockRepo.boards["1"] = domain.NewBoard("1", "title", "owner-1", timeNow())
+
+	service := NewBoardsService(mockRepo)
+
+	err := service.LockBoard(context.Background(), "1", "intruder")
+
+	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.False(t, mockRepo.locked["1"])
+}
+
+func TestBoardsService_LockBoard_NotFound(t *testing.T) {
+	service := NewBoardsService(newMockBoardsRepository())
+
+	err := service.LockBoard(context.Background(), "missing", "owner-1")
 
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
-	require.Empty(t, result)
+}
+
+func TestBoardsService_UnlockBoard_Owner(t *testing.T) {
+	mockRepo := newMockBoardsRepository()
+	mockRepo.boards["1"] = domain.NewBoard("1", "title", "owner-1", timeNow())
+	mockRepo.locked["1"] = true
+
+	service := NewBoardsService(mockRepo)
+
+	err := service.UnlockBoard(context.Background(), "1", "owner-1")
+
+	require.NoError(t, err)
+	require.False(t, mockRepo.locked["1"])
+}
+
+func TestBoardsService_UnlockBoard_NotOwner(t *testing.T) {
+	mockRepo := newMockBoardsRepository()
+	mockRepo.boards["1"] = domain.NewBoard("1", "title", "owner-1", timeNow())
+	mockRepo.locked["1"] = true
+
+	service := NewBoardsService(mockRepo)
+
+	err := service.UnlockBoard(context.Background(), "1", "intruder")
+
+	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.True(t, mockRepo.locked["1"])
 }

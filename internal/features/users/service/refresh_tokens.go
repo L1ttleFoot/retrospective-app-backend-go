@@ -29,7 +29,7 @@ func (s *UsersService) RefreshTokens(ctx context.Context, refreshToken string) (
 
 	refreshClaims := core_service_tokens.TokenClaims{UserID: claims.UserID}
 
-	newRefreshToken, err := s.tokenManager.Generate(refreshClaims, core_service_tokens.TypeRefresh, 15*24*time.Hour)
+	newRefreshToken, err := s.tokenManager.Generate(refreshClaims, core_service_tokens.TypeRefresh, core_service_tokens.RefreshTokenTTL)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("Unable to generate refresh token: %w", err)
 	}

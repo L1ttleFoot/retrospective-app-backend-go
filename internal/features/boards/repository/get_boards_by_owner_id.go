@@ -28,7 +28,7 @@ func (r *BoardsRepository) GetBoardsByOwnerId(ctx context.Context, ownerId strin
 	}
 
 	query := `
-		SELECT id, title, owner_id, created_at
+		SELECT id, title, owner_id, created_at, is_locked
 		FROM boards
 		WHERE owner_id = $1;
 	`
@@ -42,7 +42,7 @@ func (r *BoardsRepository) GetBoardsByOwnerId(ctx context.Context, ownerId strin
 	for rows.Next() {
 		var b domain.Board
 
-		if err := rows.Scan(&b.ID, &b.Title, &b.OwnerID, &b.CreatedAt); err != nil {
+		if err := rows.Scan(&b.ID, &b.Title, &b.OwnerID, &b.CreatedAt, &b.IsLocked); err != nil {
 			return []domain.Board{}, fmt.Errorf("scan board row: %w", err)
 		}
 

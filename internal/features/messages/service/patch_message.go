@@ -18,6 +18,10 @@ func (s *MessagesService) PatchMessage(ctx context.Context, messageId string, me
 		return domain.Message{}, fmt.Errorf("get message by id: %w", err)
 	}
 
+	if err := s.SectionLockStatus(ctx, currentMessage.SectionID); err != nil {
+		return domain.Message{}, err
+	}
+
 	fromSectionID := currentMessage.SectionID
 
 	currentMessage.ApplyPatch(messagePatch)

@@ -16,6 +16,10 @@ func (s *MessagesService) CreateMessage(ctx context.Context, message domain.Mess
 		return domain.Message{}, fmt.Errorf("validate message: %w", err)
 	}
 
+	if err := s.SectionLockStatus(ctx, message.SectionID); err != nil {
+		return domain.Message{}, err
+	}
+
 	message, err := s.messagesRepository.CreateMessageWithOutbox(ctx, message)
 	if err != nil {
 		return domain.Message{}, fmt.Errorf("create message: %w", err)

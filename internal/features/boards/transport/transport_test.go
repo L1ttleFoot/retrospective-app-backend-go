@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	core_logger "golang-clean-server/internal/core/logger"
 	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	"net/http"
@@ -64,19 +65,44 @@ func (s *mockBoardsService) GetBoardsByOwnerId(ctx context.Context, ownerId stri
 	return res, err
 }
 
-func (s *mockBoardsService) GetSections(ctx context.Context, boardId string) (string, []domain.Section, error) {
+func (s *mockBoardsService) GetBoard(ctx context.Context, boardId string) (domain.Board, error) {
+
+	args := s.Called(ctx, boardId)
+
+	var res domain.Board
+
+	if args.Get(0) != nil {
+		res = args.Get(0).(domain.Board)
+	}
+
+	return res, args.Error(1)
+}
+
+func (s *mockBoardsService) GetSections(ctx context.Context, boardId string) ([]domain.Section, error) {
 
 	args := s.Called(ctx, boardId)
 
 	var res []domain.Section
 
-	if args.Get(1) != nil {
-		res = args.Get(1).([]domain.Section)
+	if args.Get(0) != nil {
+		res = args.Get(0).([]domain.Section)
 	}
 
-	err := args.Error(2)
+	return res, args.Error(1)
+}
 
-	return args.String(0), res, err
+func (s *mockBoardsService) LockBoard(ctx context.Context, boardId string, userId string) error {
+
+	args := s.Called(ctx, boardId, userId)
+
+	return args.Error(0)
+}
+
+func (s *mockBoardsService) UnlockBoard(ctx context.Context, boardId string, userId string) error {
+
+	args := s.Called(ctx, boardId, userId)
+
+	return args.Error(0)
 }
 
 type mockTokenManager struct {
@@ -169,7 +195,7 @@ func TestBoardsHandler_CreateBoard(t *testing.T) {
 	mockTokenManager.AssertExpectations(t)
 }
 
-func TestBoardsHandler_GetSections(t *testing.T) {
+func TestBoardsHandler_GetBoard(t *testing.T) {
 	mockService := newMockBoardsService()
 	mockTokenManager := newMockTokenManager()
 
@@ -177,12 +203,14 @@ func TestBoardsHandler_GetSections(t *testing.T) {
 	expectedSections := []domain.Section{
 		{ID: "sec-1", Title: "Секция 1", Color: "red", BoardID: boardID},
 	}
+	expectedBoard := domain.Board{ID: boardID, Title: "board-title", OwnerID: "owner-1", IsLocked: true}
 
 	handler := NewBoardsHandler(mockService, mockTokenManager)
 
-	mockService.On("GetSections", mock.Anything, boardID).Return("board-title", expectedSections, nil)
+	mockService.On("GetBoard", mock.Anything, boardID).Return(expectedBoard, nil)
+	mockService.On("GetSections", mock.Anything, boardID).Return(expectedSections, nil)
 
-	req, err := http.NewRequest(http.MethodGet, "/boards/"+boardID+"/sections", nil)
+	req, err := http.NewRequest(http.MethodGet, "/boards/"+boardID, nil)
 	require.NoError(t, err)
 	req.SetPathValue("id", boardID)
 
@@ -193,16 +221,112 @@ func TestBoardsHandler_GetSections(t *testing.T) {
 
 	rr := httptest.NewRecorder()
 
-	handler.GetSections(rr, req)
+	handler.GetBoard(rr, req)
 
 	require.Equal(t, http.StatusOK, rr.Code)
 
-	var actual GetSectionsResponse
+	var actual GetBoardResponse
 	err = json.Unmarshal(rr.Body.Bytes(), &actual)
 	require.NoError(t, err)
-	require.Equal(t, "board-title", actual.BoardTitle)
+	require.Equal(t, boardID, actual.ID)
+	require.Equal(t, "board-title", actual.Title)
+	require.Equal(t, "owner-1", actual.OwnerID)
+	require.True(t, actual.IsLocked)
 	require.Len(t, actual.Sections, 1)
 	require.Equal(t, "sec-1", actual.Sections[0].ID)
+
+	mockService.AssertExpectations(t)
+}
+
+func TestBoardsHandler_LockBoard(t *testing.T) {
+	mockService := newMockBoardsService()
+	mockTokenManager := newMockTokenManager()
+
+	boardID := "11111111-1111-1111-1111-111111111111"
+
+	handler := NewBoardsHandler(mockService, mockTokenManager)
+
+	mockService.On("LockBoard", mock.Anything, boardID, "owner-1").Return(nil)
+
+	req, err := http.NewRequest(http.MethodPost, "/boards/"+boardID+"/lock", nil)
+	require.NoError(t, err)
+	req.SetPathValue("id", boardID)
+
+	testLogger := &core_logger.Logger{
+		Logger: zap.NewNop(),
+	}
+
+	ctx := core_logger.ToContext(req.Context(), testLogger)
+	ctx = core_service_tokens.WithClaims(ctx, &core_service_tokens.TokenClaims{UserID: "owner-1"})
+	req = req.WithContext(ctx)
+
+	rr := httptest.NewRecorder()
+
+	handler.LockBoard(rr, req)
+
+	require.Equal(t, http.StatusOK, rr.Code)
+
+	mockService.AssertExpectations(t)
+}
+
+func TestBoardsHandler_LockBoard_Forbidden(t *testing.T) {
+	mockService := newMockBoardsService()
+	mockTokenManager := newMockTokenManager()
+
+	boardID := "11111111-1111-1111-1111-111111111111"
+
+	handler := NewBoardsHandler(mockService, mockTokenManager)
+
+	mockService.On("LockBoard", mock.Anything, boardID, "intruder").Return(core_errors.ErrForbidden)
+
+	req, err := http.NewRequest(http.MethodPost, "/boards/"+boardID+"/lock", nil)
+	require.NoError(t, err)
+	req.SetPathValue("id", boardID)
+
+	testLogger := &core_logger.Logger{
+		Logger: zap.NewNop(),
+	}
+
+	ctx := core_logger.ToContext(req.Context(), testLogger)
+	ctx = core_service_tokens.WithClaims(ctx, &core_service_tokens.TokenClaims{UserID: "intruder"})
+	req = req.WithContext(ctx)
+
+	rr := httptest.NewRecorder()
+
+	handler.LockBoard(rr, req)
+
+	require.Equal(t, http.StatusForbidden, rr.Code)
+
+	mockService.AssertExpectations(t)
+}
+
+func TestBoardsHandler_UnlockBoard(t *testing.T) {
+	mockService := newMockBoardsService()
+	mockTokenManager := newMockTokenManager()
+
+	boardID := "11111111-1111-1111-1111-111111111111"
+
+	handler := NewBoardsHandler(mockService, mockTokenManager)
+
+	mockService.On("UnlockBoard", mock.Anything, boardID, "owner-1").Return(nil)
+
+	req, err := http.NewRequest(http.MethodPost, "/boards/"+boardID+"/unlock", nil)
+	require.NoError(t, err)
+	req.SetPathValue("id", boardID)
+
+	testLogger := &core_logger.Logger{
+		Logger: zap.NewNop(),
+	}
+
+	ctx := core_logger.ToContext(req.Context(), testLogger)
+	ctx = core_service_tokens.WithClaims(ctx, &core_service_tokens.TokenClaims{UserID: "owner-1"})
+	req = req.WithContext(ctx)
+
+	rr := httptest.NewRecorder()
+
+	handler.UnlockBoard(rr, req)
+
+	require.Equal(t, http.StatusOK, rr.Code)
 
 	mockService.AssertExpectations(t)
 }

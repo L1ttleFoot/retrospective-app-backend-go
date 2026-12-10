@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-func (r *BoardsRepository) GetSections(ctx context.Context, boardId string) ([]domain.Section, error) {
+func (r *BoardsRepository) GetSectionsByBoardId(ctx context.Context, boardId string) ([]domain.Section, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()

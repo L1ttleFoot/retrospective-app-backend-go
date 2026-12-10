@@ -19,12 +19,13 @@ func (r *BoardsRepository) GetBoardById(ctx context.Context, boardId string) (do
 		return domain.Board{}, core_errors.FromPG(fmt.Errorf("board with id %s: %w", boardId, err))
 	}
 
-	board := domain.NewBoard(
-		row.ID,
-		row.Title,
-		row.OwnerID,
-		row.CreatedAt,
-	)
+	board := domain.Board{
+		ID:        row.ID,
+		Title:     row.Title,
+		OwnerID:   row.OwnerID,
+		CreatedAt: row.CreatedAt,
+		IsLocked:  row.IsLocked,
+	}
 
 	return board, nil
 }

@@ -1,0 +1,2 @@
+ALTER TABLE boards 
+DROP COLUMN IF EXISTS is_locked;
