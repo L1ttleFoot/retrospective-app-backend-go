@@ -19,7 +19,10 @@ type BoardsService interface {
 	CreateBoard(ctx context.Context, board domain.Board) (domain.Board, error)
 	GetBoardsByOwnerId(ctx context.Context, ownerId string) ([]domain.Board, error)
 	DeleteBoard(ctx context.Context, boardId string, userId string) error
-	GetSections(ctx context.Context, boardId string) (string, []domain.Section, error)
+	GetBoard(ctx context.Context, boardId string) (domain.Board, error)
+	GetSections(ctx context.Context, boardId string) ([]domain.Section, error)
+	LockBoard(ctx context.Context, boardId string, userId string) error
+	UnlockBoard(ctx context.Context, boardId string, userId string) error
 }
 
 func NewBoardsHandler(
@@ -54,8 +57,20 @@ func (h *BoardsHandler) Router() []core_server.Route {
 		},
 		{
 			Method:  http.MethodGet,
-			Path:    "/boards/{id}/sections",
-			Handler: h.GetSections,
+			Path:    "/boards/{id}",
+			Handler: h.GetBoard,
+		},
+		{
+			Method:     http.MethodPost,
+			Path:       "/boards/{id}/lock",
+			Handler:    h.LockBoard,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+		},
+		{
+			Method:     http.MethodPost,
+			Path:       "/boards/{id}/unlock",
+			Handler:    h.UnlockBoard,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 	}
 }

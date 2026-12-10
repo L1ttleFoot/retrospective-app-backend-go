@@ -14,5 +14,15 @@ func (t *UsersHandler) LogoutUser(w http.ResponseWriter, r *http.Request) {
 
 	responseHandler := core_response.NewResponseHandler(log, w)
 
+	http.SetCookie(w, &http.Cookie{
+		Name:     "refreshToken",
+		Value:    "",
+		Path:     "/api/auth",
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   false,
+		SameSite: http.SameSiteLaxMode,
+	})
+
 	responseHandler.EmptyResponse(http.StatusOK)
 }

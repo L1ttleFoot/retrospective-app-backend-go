@@ -16,6 +16,8 @@ const (
 	TypeRefresh TokenType = "ref"
 )
 
+const RefreshTokenTTL = 15 * 24 * time.Hour
+
 type TokenClaims struct {
 	UserID string
 	Roles  []string

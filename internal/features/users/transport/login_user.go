@@ -3,6 +3,7 @@ package users_transport
 import (
 	"golang-clean-server/internal/core/domain"
 	core_logger "golang-clean-server/internal/core/logger"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_request "golang-clean-server/internal/core/transport/request"
 	core_response "golang-clean-server/internal/core/transport/response"
 	"net/http"
@@ -47,9 +48,11 @@ func (h *UsersHandler) LoginUser(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "refreshToken",
 		Value:    userDomain.RefreshToken,
+		Path:     "/api/auth",
 		HttpOnly: true,
 		Secure:   false,
 		SameSite: http.SameSiteLaxMode,
+		MaxAge:   int(core_service_tokens.RefreshTokenTTL.Seconds()),
 	})
 
 	response := LoginUserResponse{

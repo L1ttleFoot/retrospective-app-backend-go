@@ -15,7 +15,9 @@ type BoardsRepository interface {
 	GetBoardById(ctx context.Context, boardId string) (domain.Board, error)
 	DeleteBoard(ctx context.Context, boardId string) error
 	GetBoardOwnerId(ctx context.Context, boardId string) (string, error)
-	GetSections(ctx context.Context, boardId string) ([]domain.Section, error)
+	GetSectionsByBoardId(ctx context.Context, boardId string) ([]domain.Section, error)
+	LockBoard(ctx context.Context, boardId string) error
+	UnlockBoard(ctx context.Context, boardId string) error
 }
 
 func NewBoardsService(

@@ -2,9 +2,9 @@ package users_transport
 
 import (
 	core_logger "golang-clean-server/internal/core/logger"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_response "golang-clean-server/internal/core/transport/response"
 	"net/http"
-	"time"
 )
 
 type RefreshTokensResponse struct {
@@ -41,7 +41,7 @@ func (h *UsersHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 		HttpOnly: true,
 		Secure:   false,
 		SameSite: http.SameSiteLaxMode,
-		MaxAge:   int((15 * 24 * time.Hour).Seconds()),
+		MaxAge:   int(core_service_tokens.RefreshTokenTTL.Seconds()),
 	})
 
 	response := RefreshTokensResponse{

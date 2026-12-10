@@ -11,7 +11,7 @@ import (
 )
 
 const getBoardById = `-- name: GetBoardById :one
-SELECT id, title, owner_id, created_at
+SELECT id, title, owner_id, created_at, is_locked
 FROM boards
 WHERE id=$1
 `
@@ -21,6 +21,7 @@ type GetBoardByIdRow struct {
 	Title     string    `json:"title"`
 	OwnerID   string    `json:"owner_id"`
 	CreatedAt time.Time `json:"created_at"`
+	IsLocked  bool      `json:"is_locked"`
 }
 
 func (q *Queries) GetBoardById(ctx context.Context, id string) (GetBoardByIdRow, error) {
@@ -31,6 +32,49 @@ func (q *Queries) GetBoardById(ctx context.Context, id string) (GetBoardByIdRow,
 		&i.Title,
 		&i.OwnerID,
 		&i.CreatedAt,
+		&i.IsLocked,
 	)
 	return i, err
+}
+
+const isSectionLocked = `-- name: IsSectionLocked :one
+SELECT b.is_locked
+FROM boards b
+JOIN sections s ON s.board_id = b.id
+WHERE s.id=$1
+`
+
+func (q *Queries) IsSectionLocked(ctx context.Context, sectionID string) (bool, error) {
+	row := q.db.QueryRow(ctx, isSectionLocked, sectionID)
+	var is_locked bool
+	err := row.Scan(&is_locked)
+	return is_locked, err
+}
+
+const lockBoard = `-- name: LockBoard :execrows
+UPDATE boards
+SET is_locked=TRUE
+WHERE id=$1
+`
+
+func (q *Queries) LockBoard(ctx context.Context, id string) (int64, error) {
+	result, err := q.db.Exec(ctx, lockBoard, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const unlockBoard = `-- name: UnlockBoard :execrows
+UPDATE boards
+SET is_locked=FALSE
+WHERE id=$1
+`
+
+func (q *Queries) UnlockBoard(ctx context.Context, id string) (int64, error) {
+	result, err := q.db.Exec(ctx, unlockBoard, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

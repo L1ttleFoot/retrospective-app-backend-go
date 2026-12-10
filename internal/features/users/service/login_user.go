@@ -46,7 +46,7 @@ func (s *UsersService) LoginUser(ctx context.Context, user domain.User) (domain.
 
 	refreshClaims := core_service_tokens.TokenClaims{UserID: domainUser.ID}
 
-	refreshToken, err := s.tokenManager.Generate(refreshClaims, core_service_tokens.TypeRefresh, 15*24*time.Hour)
+	refreshToken, err := s.tokenManager.Generate(refreshClaims, core_service_tokens.TypeRefresh, core_service_tokens.RefreshTokenTTL)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("generate token: %w", err)
 	}

@@ -14,6 +14,7 @@ type Board struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	OwnerID   string    `json:"owner_id"`
+	IsLocked  bool      `json:"is_locked"`
 }
 
 type Message struct {

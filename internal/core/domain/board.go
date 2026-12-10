@@ -11,6 +11,7 @@ type Board struct {
 	Title     string
 	OwnerID   string
 	CreatedAt time.Time
+	IsLocked  bool
 }
 
 func NewBoard(

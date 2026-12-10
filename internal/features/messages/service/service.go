@@ -24,6 +24,7 @@ type MessagesRepository interface {
 	CreateMessageWithOutbox(ctx context.Context, message domain.Message) (domain.Message, error)
 	GetMessageById(ctx context.Context, messageId string) (domain.Message, error)
 	GetBoardIdBySectionId(ctx context.Context, sectionId string) (string, error)
+	IsSectionLocked(ctx context.Context, sectionId string) (bool, error)
 	PatchMessage(ctx context.Context, message domain.Message) (domain.Message, error)
 	DeleteMessage(ctx context.Context, messageId string) error
 	PinMessage(ctx context.Context, messageId string) error

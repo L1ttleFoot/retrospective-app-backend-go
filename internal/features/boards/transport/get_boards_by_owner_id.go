@@ -15,6 +15,7 @@ type BoardRespons struct {
 	Title     string    `json:"title"`
 	OwnerID   string    `json:"ownerId"`
 	CreatedAt time.Time `json:"createdAt"`
+	IsLocked  bool      `json:"isLocked"`
 }
 
 type GetBoardsByOwnerIdResponse struct {
@@ -45,6 +46,7 @@ func (h *BoardsHandler) GetBoardsByOwnerId(w http.ResponseWriter, r *http.Reques
 			Title:     v.Title,
 			OwnerID:   v.OwnerID,
 			CreatedAt: v.CreatedAt,
+			IsLocked:  v.IsLocked,
 		}
 	}
 

@@ -15,11 +15,13 @@ import (
 type mockMessagesRepository struct {
 	messages       map[string]domain.Message
 	boardBySection map[string]string
+	lockedSections map[string]bool
 }
 
 func newMockMessagesRepository() *mockMessagesRepository {
 	return &mockMessagesRepository{
-		messages: make(map[string]domain.Message),
+		messages:       make(map[string]domain.Message),
+		lockedSections: make(map[string]bool),
 	}
 }
 
@@ -54,6 +56,10 @@ func (m *mockMessagesRepository) GetBoardIdBySectionId(ctx context.Context, sect
 		return board, nil
 	}
 	return "board-1", nil
+}
+
+func (m *mockMessagesRepository) IsSectionLocked(ctx context.Context, sectionId string) (bool, error) {
+	return m.lockedSections[sectionId], nil
 }
 
 func (m *mockMessagesRepository) PatchMessage(ctx context.Context, message domain.Message) (domain.Message, error) {
@@ -133,6 +139,20 @@ func TestMessagesService_CreateMessage_ValidationError(t *testing.T) {
 	require.Error(t, err)
 }
 
+func TestMessagesService_CreateMessage_LockedBoard(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.lockedSections["section-1"] = true
+
+	msg := domain.NewMessage("1", "test message", "author-1", timeNow(), timeNow(), nil, "section-1")
+
+	service := NewMessagesService(mockRepo, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+
+	_, err := service.CreateMessage(context.Background(), msg)
+
+	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.Empty(t, mockRepo.messages)
+}
+
 func TestMessagesService_PatchMessage(t *testing.T) {
 	mockRepo := newMockMessagesRepository()
 	original := domain.NewMessage(
@@ -184,6 +204,21 @@ func TestMessagesService_PatchMessage_MoveAcrossBoardsRejected(t *testing.T) {
 
 	require.ErrorIs(t, err, core_errors.ErrInvalidArgument)
 	require.Equal(t, "s1", mockRepo.messages["1"].SectionID)
+}
+
+func TestMessagesService_PatchMessage_LockedBoard(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.lockedSections["s1"] = true
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+
+	service := NewMessagesService(mockRepo, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+
+	patch := domain.MessagePatch{Text: nullableString("updated text")}
+
+	_, err := service.PatchMessage(context.Background(), "1", patch)
+
+	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.Equal(t, "text", mockRepo.messages["1"].Text)
 }
 
 func TestMessagesService_DeleteMessage(t *testing.T) {
