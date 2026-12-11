@@ -21,6 +21,19 @@ func NewConfig() (Config, error) {
 	return config, nil
 }
 
+type LoginConfig struct {
+	Token string `envconfig:"TG_TOKEN" required:"true"`
+}
+
+func NewLoginConfigMust() LoginConfig {
+	var config LoginConfig
+	if err := envconfig.Process("", &config); err != nil {
+		panic(fmt.Errorf("get telegram login config: %w", err))
+	}
+
+	return config
+}
+
 func NewConfigMust() Config {
 	cfg, err := NewConfig()
 	if err != nil {

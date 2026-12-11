@@ -8,9 +8,10 @@ import (
 )
 
 type UsersService struct {
-	usersRepository UsersRepository
-	hasher          core_service_hasher.PasswordHasher
-	tokenManager    core_service_tokens.TokenManager
+	usersRepository  UsersRepository
+	hasher           core_service_hasher.PasswordHasher
+	tokenManager     core_service_tokens.TokenManager
+	telegramBotToken string
 }
 
 type UsersRepository interface {
@@ -19,12 +20,19 @@ type UsersRepository interface {
 	DeleteUser(ctx context.Context, userId string) error
 	GetUserByUsername(ctx context.Context, username string) (domain.User, error)
 	PatchUser(ctx context.Context, id string, patch domain.User) (domain.User, error)
+	GetOrCreateByTelegramID(ctx context.Context, tgId int64) (domain.User, error)
 }
 
 func NewUsersService(
 	usersRepository UsersRepository,
 	hasher core_service_hasher.PasswordHasher,
 	tokenManager core_service_tokens.TokenManager,
+	telegramBotToken string,
 ) *UsersService {
-	return &UsersService{usersRepository: usersRepository, hasher: hasher, tokenManager: tokenManager}
+	return &UsersService{
+		usersRepository:  usersRepository,
+		hasher:           hasher,
+		tokenManager:     tokenManager,
+		telegramBotToken: telegramBotToken,
+	}
 }

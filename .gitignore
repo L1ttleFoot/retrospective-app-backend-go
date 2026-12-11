@@ -33,3 +33,6 @@ go.work.sum
 
 golang-bruno
 docker-compose.override.yaml
+scripts
+examples
+docs

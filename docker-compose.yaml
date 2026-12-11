@@ -29,6 +29,8 @@ services:
 
       ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET}
       REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET}
+
+      TG_TOKEN: ${TG_TOKEN}
     depends_on:
       redis_cache:
         condition: service_started
@@ -153,7 +155,10 @@ services:
         condition: service_healthy 
      
   retro-frontend:
-    build: ../retrospective-app
+    build:
+      context: ../retrospective-app
+      args:
+        VITE_TELEGRAM_BOT_NAME: ${VITE_TELEGRAM_BOT_NAME}
     container_name: frontend
     restart: unless-stopped
     ports: 
