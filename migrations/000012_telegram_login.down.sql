@@ -1,0 +1,11 @@
+ALTER TABLE users
+DROP CONSTRAINT IF EXISTS check_auth_method;
+
+ALTER TABLE users
+DROP COLUMN IF EXISTS telegram_id;
+
+DELETE FROM users
+WHERE password IS NULL;
+
+ALTER TABLE users
+ALTER COLUMN password SET NOT NULL;

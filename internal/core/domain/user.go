@@ -7,11 +7,22 @@ import (
 
 type User struct {
 	ID           string
+	TelegramID   *int64
 	Username     string
 	Password     string
 	AccessToken  string
 	RefreshToken string
 	Roles        []string
+}
+
+type TelegramAuthData struct {
+	ID        int64
+	FirstName string
+	LastName  string
+	Username  string
+	PhotoURL  string
+	AuthDate  int64
+	Hash      string
 }
 
 func NewUser(

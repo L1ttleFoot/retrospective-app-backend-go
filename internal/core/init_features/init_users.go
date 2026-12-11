@@ -13,10 +13,11 @@ func InitUsers(
 	pool *repository_pool.ConnectionPool,
 	hasher *core_service_hasher.Hasher,
 	tokenManager *core_service_tokens.Tokens,
+	telegramBotToken string,
 ) *users_transport.UsersHandler {
 
 	usersRepository := user_repository.NewUsersRepository(pool)
-	usersService := users_service.NewUsersService(usersRepository, hasher, tokenManager)
+	usersService := users_service.NewUsersService(usersRepository, hasher, tokenManager, telegramBotToken)
 	usersTransport := users_transport.NewUsersHandler(usersService, tokenManager)
 
 	return usersTransport

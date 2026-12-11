@@ -12,6 +12,7 @@ import (
 	repository_pool "golang-clean-server/internal/core/repository/pool"
 	core_service_hasher "golang-clean-server/internal/core/service/hasher"
 	core_service_token "golang-clean-server/internal/core/service/tokens"
+	core_telegram "golang-clean-server/internal/core/telegram"
 	"golang-clean-server/internal/features/healthcheck"
 	prometheus_transport "golang-clean-server/internal/features/prometheus/transport"
 	"net/http"
@@ -88,7 +89,9 @@ func main() {
 	}
 	defer kafkaWriter.Close()
 
-	usersTransport := core_init_features.InitUsers(pool, hasher, tokenManager)
+	tgConfig := core_telegram.NewLoginConfigMust()
+
+	usersTransport := core_init_features.InitUsers(pool, hasher, tokenManager, tgConfig.Token)
 	boardsTransport := core_init_features.InitBoards(pool, cache, tokenManager)
 	sectionsTransport := core_init_features.InitSections(pool, tokenManager)
 	messagesTransport := core_init_features.InitMessages(pool, tokenManager, rmqPublisher, eventBroker)
