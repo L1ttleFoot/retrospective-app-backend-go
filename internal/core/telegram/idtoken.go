@@ -56,8 +56,7 @@ type idTokenClaims struct {
 	Iss               string          `json:"iss"`
 	Aud               json.RawMessage `json:"aud"`
 	Exp               int64           `json:"exp"`
-	ID                int64           `json:"id"`
-	Sub               string          `json:"sub"`
+	ID                json.RawMessage `json:"id"`
 	Name              string          `json:"name"`
 	GivenName         string          `json:"given_name"`
 	FamilyName        string          `json:"family_name"`
@@ -114,7 +113,6 @@ func (v *Verifier) VerifyIDToken(ctx context.Context, idToken string) (domain.Te
 		return domain.TelegramAuthData{}, fmt.Errorf("invalid id token issuer %q: %w", claims.Iss, core_errors.ErrUnauthorized)
 	}
 
-	// aud приходит строкой или числом, поэтому сравниваем с сырым JSON без кавычек.
 	if strings.Trim(string(claims.Aud), `"`) != v.clientID {
 		return domain.TelegramAuthData{}, fmt.Errorf("invalid id token audience: %w", core_errors.ErrUnauthorized)
 	}
@@ -123,11 +121,7 @@ func (v *Verifier) VerifyIDToken(ctx context.Context, idToken string) (domain.Te
 		return domain.TelegramAuthData{}, fmt.Errorf("id token expired: %w", core_errors.ErrUnauthorized)
 	}
 
-	id := claims.ID
-	if id == 0 {
-		id, _ = strconv.ParseInt(claims.Sub, 10, 64)
-	}
-
+	id := telegramID(claims.ID)
 	if id == 0 {
 		return domain.TelegramAuthData{}, fmt.Errorf("id token has no telegram id: %w", core_errors.ErrUnauthorized)
 	}
@@ -148,6 +142,11 @@ func (v *Verifier) VerifyIDToken(ctx context.Context, idToken string) (domain.Te
 		LastName:  claims.FamilyName,
 		Username:  username,
 	}, nil
+}
+
+func telegramID(raw json.RawMessage) int64 {
+	id, _ := strconv.ParseInt(strings.Trim(string(raw), `"`), 10, 64)
+	return id
 }
 
 func (v *Verifier) key(ctx context.Context, kid string) (*rsa.PublicKey, error) {

@@ -110,23 +110,30 @@ func TestVerifyIDToken_Valid(t *testing.T) {
 	}, data)
 }
 
-func TestVerifyIDToken_SubFallbackAndNumericAudience(t *testing.T) {
+func TestVerifyIDToken_StringIDAndNumericAudience(t *testing.T) {
 	key := newTestKey(t)
 	verifier := newTestVerifier(t, jwksHandler(t, &key.PublicKey, testKid))
 
-	claims := validClaims()
-	delete(claims, "id")
-	claims["sub"] = "777"
-	claims["aud"] = json.Number(testClientID)
-	delete(claims, "given_name")
-	delete(claims, "preferred_username")
-	claims["username"] = "petrov"
+	claims := map[string]any{
+		"iss":                telegramIssuer,
+		"aud":                json.Number(testClientID),
+		"exp":                time.Now().Add(time.Hour).Unix(),
+		"iat":                time.Now().Unix(),
+		"sub":                "18303797747825514410",
+		"id":                 "368161962",
+		"name":               "Leonid Klink",
+		"given_name":         "Leonid",
+		"family_name":        "Klink",
+		"preferred_username": "L1ttl3Foot",
+		"picture":            "https://t.me/i/userpic/320/avatar.jpg",
+	}
 
 	data, err := verifier.VerifyIDToken(context.Background(), signToken(t, key, testKid, claims))
 	require.NoError(t, err)
-	require.Equal(t, int64(777), data.ID)
-	require.Equal(t, "Ivan Petrov", data.FirstName)
-	require.Equal(t, "petrov", data.Username)
+	require.Equal(t, int64(368161962), data.ID)
+	require.Equal(t, "Leonid", data.FirstName)
+	require.Equal(t, "Klink", data.LastName)
+	require.Equal(t, "L1ttl3Foot", data.Username)
 }
 
 func TestVerifyIDToken_Rejects(t *testing.T) {
@@ -225,7 +232,6 @@ func tokenWithHeader(t *testing.T, header map[string]any, claims map[string]any)
 	claimsJSON, err := json.Marshal(claims)
 	require.NoError(t, err)
 
-	// подпись не проверяется: заголовок отбраковывается раньше
 	return base64.RawURLEncoding.EncodeToString(headerJSON) + "." +
 		base64.RawURLEncoding.EncodeToString(claimsJSON) + ".AAAA"
 }
