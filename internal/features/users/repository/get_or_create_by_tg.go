@@ -16,7 +16,7 @@ func (r *UsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int6
 	insertQuery := `
 	WITH new_user AS (
 		INSERT INTO users (username, telegram_id, display_name)
-		VALUES ($1, $2)
+		VALUES ($1, $2, $3)
 		ON CONFLICT (telegram_id) DO NOTHING
 		RETURNING id
 	)
@@ -31,19 +31,19 @@ func (r *UsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int6
 	}
 
 	selectQuery := `
-	SELECT u.id, u.username,
+	SELECT u.id, u.username, u.display_name,
 		COALESCE(array_agg(r.role ORDER BY r.role) FILTER (WHERE r.role IS NOT NULL), '{}') AS roles
 	FROM users u
 	LEFT JOIN user_roles ur ON ur.user_id = u.id
 	LEFT JOIN roles r ON r.id = ur.role_id
 	WHERE u.telegram_id = $1
-	GROUP BY u.id, u.username;
+	GROUP BY u.id, u.username, u.display_name;
 	`
 
 	var userModel UserModel
 	var roles []string
 
-	if err := r.pool.QueryRow(ctx, selectQuery, tgId).Scan(&userModel.ID, &userModel.Username, &roles); err != nil {
+	if err := r.pool.QueryRow(ctx, selectQuery, tgId).Scan(&userModel.ID, &userModel.Username, &userModel.DisplayName, &roles); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("scan error: %w", err))
 	}
 
