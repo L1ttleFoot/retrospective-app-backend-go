@@ -14,7 +14,7 @@ func (r *UsersRepository) GetUser(ctx context.Context, userId string) (domain.Us
 	defer cancel()
 
 	query := `
-		SELECT u.username,
+		SELECT u.username, u.display_name,
 			COALESCE(array_agg(r.role ORDER BY r.role) FILTER (WHERE r.role IS NOT NULL), '{}') AS roles
 		FROM users u
 		LEFT JOIN user_roles ur ON ur.user_id = u.id
@@ -28,13 +28,14 @@ func (r *UsersRepository) GetUser(ctx context.Context, userId string) (domain.Us
 	var userModel UserModel
 	var roles []string
 
-	if err := row.Scan(&userModel.Username, &roles); err != nil {
+	if err := row.Scan(&userModel.Username, &userModel.DisplayName, &roles); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("user with id=%s: %w", userId, err))
 	}
 
 	userDomain := domain.NewUser(
 		userId,
 		userModel.Username,
+		userModel.DisplayName,
 		"",
 		"",
 		"",

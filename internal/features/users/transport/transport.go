@@ -20,7 +20,7 @@ type UsersService interface {
 	DeleteUser(ctx context.Context, userId string) error
 	LoginUser(ctx context.Context, user domain.User) (domain.User, error)
 	RefreshTokens(ctx context.Context, refreshToken string) (domain.User, error)
-	LoginWithTelegram(ctx context.Context, tgData domain.TelegramAuthData) (domain.User, error)
+	LoginWithTelegram(ctx context.Context, idToken string) (domain.User, error)
 }
 
 func NewUsersHandler(

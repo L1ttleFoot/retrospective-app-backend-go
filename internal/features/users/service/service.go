@@ -7,11 +7,15 @@ import (
 	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 )
 
+type IDTokenVerifier interface {
+	VerifyIDToken(ctx context.Context, idToken string) (domain.TelegramAuthData, error)
+}
+
 type UsersService struct {
-	usersRepository  UsersRepository
-	hasher           core_service_hasher.PasswordHasher
-	tokenManager     core_service_tokens.TokenManager
-	telegramBotToken string
+	usersRepository UsersRepository
+	hasher          core_service_hasher.PasswordHasher
+	tokenManager    core_service_tokens.TokenManager
+	tgVerifier      IDTokenVerifier
 }
 
 type UsersRepository interface {
@@ -20,19 +24,19 @@ type UsersRepository interface {
 	DeleteUser(ctx context.Context, userId string) error
 	GetUserByUsername(ctx context.Context, username string) (domain.User, error)
 	PatchUser(ctx context.Context, id string, patch domain.User) (domain.User, error)
-	GetOrCreateByTelegramID(ctx context.Context, tgId int64) (domain.User, error)
+	GetOrCreateByTelegramID(ctx context.Context, tgId int64, firstName string) (domain.User, error)
 }
 
 func NewUsersService(
 	usersRepository UsersRepository,
 	hasher core_service_hasher.PasswordHasher,
 	tokenManager core_service_tokens.TokenManager,
-	telegramBotToken string,
+	tgVerifier IDTokenVerifier,
 ) *UsersService {
 	return &UsersService{
-		usersRepository:  usersRepository,
-		hasher:           hasher,
-		tokenManager:     tokenManager,
-		telegramBotToken: telegramBotToken,
+		usersRepository: usersRepository,
+		hasher:          hasher,
+		tokenManager:    tokenManager,
+		tgVerifier:      tgVerifier,
 	}
 }

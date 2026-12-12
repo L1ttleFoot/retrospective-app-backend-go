@@ -1,7 +1,6 @@
 package users_transport
 
 import (
-	"golang-clean-server/internal/core/domain"
 	core_logger "golang-clean-server/internal/core/logger"
 	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_request "golang-clean-server/internal/core/transport/request"
@@ -10,13 +9,7 @@ import (
 )
 
 type TelegramLoginRequest struct {
-	ID        int64  `json:"id" validate:"required"`
-	FirstName string `json:"first_name" validate:"required"`
-	LastName  string `json:"last_name"`
-	Username  string `json:"username"`
-	PhotoURL  string `json:"photo_url"`
-	AuthDate  int64  `json:"auth_date" validate:"required"`
-	Hash      string `json:"hash" validate:"required"`
+	IDToken string `json:"id_token" validate:"required"`
 }
 
 func (h *UsersHandler) TelegramLoginUser(w http.ResponseWriter, r *http.Request) {
@@ -30,17 +23,7 @@ func (h *UsersHandler) TelegramLoginUser(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	tgData := domain.TelegramAuthData{
-		ID:        request.ID,
-		FirstName: request.FirstName,
-		LastName:  request.LastName,
-		Username:  request.Username,
-		PhotoURL:  request.PhotoURL,
-		AuthDate:  request.AuthDate,
-		Hash:      request.Hash,
-	}
-
-	userDomain, err := h.usersService.LoginWithTelegram(ctx, tgData)
+	userDomain, err := h.usersService.LoginWithTelegram(ctx, request.IDToken)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to login via telegram")
 		return
@@ -59,6 +42,7 @@ func (h *UsersHandler) TelegramLoginUser(w http.ResponseWriter, r *http.Request)
 	response := LoginUserResponse{
 		ID:          userDomain.ID,
 		Username:    userDomain.Username,
+		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
 		AccessToken: userDomain.AccessToken,
 	}

@@ -39,6 +39,7 @@ func (r *UsersRepository) CreateUser(ctx context.Context, user domain.User) (dom
 	userDomain := domain.NewUser(
 		userModel.ID,
 		user.Username,
+		user.DisplayName,
 		"",
 		"",
 		"",
