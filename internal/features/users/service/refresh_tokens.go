@@ -37,6 +37,7 @@ func (s *UsersService) RefreshTokens(ctx context.Context, refreshToken string) (
 	domainUser = domain.NewUser(
 		domainUser.ID,
 		domainUser.Username,
+		domainUser.DisplayName,
 		"",
 		newAccessToken,
 		newRefreshToken,

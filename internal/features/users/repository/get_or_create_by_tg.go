@@ -8,14 +8,14 @@ import (
 	"time"
 )
 
-func (r *UsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int64) (domain.User, error) {
+func (r *UsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int64, firstName string) (domain.User, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
 	insertQuery := `
 	WITH new_user AS (
-		INSERT INTO users (username, telegram_id)
+		INSERT INTO users (username, telegram_id, display_name)
 		VALUES ($1, $2)
 		ON CONFLICT (telegram_id) DO NOTHING
 		RETURNING id
@@ -26,7 +26,7 @@ func (r *UsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int6
 	JOIN roles ON roles.role = 'USER';
 	`
 
-	if _, err := r.pool.Exec(ctx, insertQuery, fmt.Sprintf("tg_%d", tgId), tgId); err != nil {
+	if _, err := r.pool.Exec(ctx, insertQuery, fmt.Sprintf("tg_%d", tgId), tgId, firstName); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("create telegram user: %w", err))
 	}
 
@@ -51,6 +51,7 @@ func (r *UsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int6
 	userDomain := domain.NewUser(
 		userModel.ID,
 		userModel.Username,
+		userModel.DisplayName,
 		"",
 		"",
 		"",

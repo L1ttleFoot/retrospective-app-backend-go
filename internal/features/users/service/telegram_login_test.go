@@ -1,54 +1,107 @@
 package users_service
 
 import (
+	"context"
+	"errors"
 	"testing"
 	"time"
 
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
+
+	"github.com/stretchr/testify/require"
 )
 
-const testBotToken = "123:ABC"
+type fakeIDTokenVerifier struct {
+	data  domain.TelegramAuthData
+	err   error
+	calls int
+}
 
-const validFutureHash = "89ddd4cb2afce3381624441521db3c8c03ee83888f02ca2c91838f2f7565738a"
+func (f *fakeIDTokenVerifier) VerifyIDToken(ctx context.Context, idToken string) (domain.TelegramAuthData, error) {
+	f.calls++
+	return f.data, f.err
+}
 
-func TestVerifyTelegramAuth(t *testing.T) {
-	valid := domain.TelegramAuthData{
-		ID:        42,
-		FirstName: "Ivan",
-		Username:  "ivan",
-		AuthDate:  9999999999,
-		Hash:      validFutureHash,
+type fakeUsersRepository struct {
+	user             domain.User
+	err              error
+	getOrCreateCalls int
+}
+
+func (f *fakeUsersRepository) CreateUser(ctx context.Context, user domain.User) (domain.User, error) {
+	return user, nil
+}
+
+func (f *fakeUsersRepository) GetUser(ctx context.Context, userId string) (domain.User, error) {
+	return domain.User{}, nil
+}
+
+func (f *fakeUsersRepository) DeleteUser(ctx context.Context, userId string) error {
+	return nil
+}
+
+func (f *fakeUsersRepository) GetUserByUsername(ctx context.Context, username string) (domain.User, error) {
+	return domain.User{}, nil
+}
+
+func (f *fakeUsersRepository) PatchUser(ctx context.Context, id string, patch domain.User) (domain.User, error) {
+	return domain.User{}, nil
+}
+
+func (f *fakeUsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int64, firstName string) (domain.User, error) {
+	f.getOrCreateCalls++
+	return f.user, f.err
+}
+
+type fakeHasher struct{}
+
+func (fakeHasher) Hash(password string) (string, error) { return password, nil }
+func (fakeHasher) Compare(hash, password string) error  { return nil }
+
+type fakeTokenManager struct{}
+
+func (fakeTokenManager) Generate(claims core_service_tokens.TokenClaims, tokenType core_service_tokens.TokenType, ttl time.Duration) (string, error) {
+	return "generated-" + string(tokenType), nil
+}
+
+func (fakeTokenManager) Parse(token string, tokenType core_service_tokens.TokenType) (*core_service_tokens.TokenClaims, error) {
+	return nil, nil
+}
+
+func TestLoginWithTelegram_Success(t *testing.T) {
+	tgID := int64(42)
+
+	verifier := &fakeIDTokenVerifier{
+		data: domain.TelegramAuthData{ID: tgID, FirstName: "Ivan", Username: "ivan"},
 	}
 
-	tests := []struct {
-		name    string
-		data    domain.TelegramAuthData
-		wantErr bool
-	}{
-		{name: "валидная подпись", data: valid},
-		{name: "подменено имя", data: func() domain.TelegramAuthData {
-			d := valid
-			d.FirstName = "Petr"
-			return d
-		}(), wantErr: true},
-		{name: "протухший auth_date", data: func() domain.TelegramAuthData {
-			d := valid
-			d.AuthDate = time.Now().Add(-10 * time.Minute).Unix()
-			return d
-		}(), wantErr: true},
-		{name: "пустой hash", data: func() domain.TelegramAuthData {
-			d := valid
-			d.Hash = ""
-			return d
-		}(), wantErr: true},
+	repository := &fakeUsersRepository{
+		user: domain.User{ID: "user-1", Username: "ivan", TelegramID: &tgID, Roles: []string{"user"}},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := verifyTelegramAuth(tt.data, testBotToken)
-			if (err != nil) != tt.wantErr {
-				t.Fatalf("verifyTelegramAuth() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
-	}
+	service := NewUsersService(repository, fakeHasher{}, fakeTokenManager{}, verifier)
+
+	user, err := service.LoginWithTelegram(context.Background(), "id-token")
+	require.NoError(t, err)
+	require.Equal(t, 1, verifier.calls)
+	require.Equal(t, 1, repository.getOrCreateCalls)
+	require.Equal(t, "user-1", user.ID)
+	require.Equal(t, "generated-acc", user.AccessToken)
+	require.Equal(t, "generated-ref", user.RefreshToken)
+	require.Equal(t, &tgID, user.TelegramID)
+	require.Equal(t, []string{"user"}, user.Roles)
+}
+
+func TestLoginWithTelegram_VerifierError(t *testing.T) {
+	verifier := &fakeIDTokenVerifier{err: errors.New("bad signature")}
+
+	repository := &fakeUsersRepository{}
+
+	service := NewUsersService(repository, fakeHasher{}, fakeTokenManager{}, verifier)
+
+	_, err := service.LoginWithTelegram(context.Background(), "id-token")
+	require.ErrorIs(t, err, core_errors.ErrUnauthorized)
+	require.Equal(t, 0, repository.getOrCreateCalls)
 }

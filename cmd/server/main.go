@@ -90,8 +90,9 @@ func main() {
 	defer kafkaWriter.Close()
 
 	tgConfig := core_telegram.NewLoginConfigMust()
+	tgVerifier := core_telegram.NewIDTokenVerifier(tgConfig.ClientID)
 
-	usersTransport := core_init_features.InitUsers(pool, hasher, tokenManager, tgConfig.Token)
+	usersTransport := core_init_features.InitUsers(pool, hasher, tokenManager, tgVerifier)
 	boardsTransport := core_init_features.InitBoards(pool, cache, tokenManager)
 	sectionsTransport := core_init_features.InitSections(pool, tokenManager)
 	messagesTransport := core_init_features.InitMessages(pool, tokenManager, rmqPublisher, eventBroker)

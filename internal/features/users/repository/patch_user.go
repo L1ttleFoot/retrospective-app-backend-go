@@ -17,20 +17,21 @@ func (r *UsersRepository) PatchUser(ctx context.Context, userId string, user dom
 		UPDATE users 
 		SET username=$1
 		WHERE id=$2
-		RETURNING id, username;
+		RETURNING id, username, display_name;
 	`
 
 	row := r.pool.QueryRow(ctx, query, user.Username, userId)
 
 	var userModel UserModel
 
-	if err := row.Scan(&userModel.ID, &userModel.Username); err != nil {
+	if err := row.Scan(&userModel.ID, &userModel.Username, &userModel.DisplayName); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("scan error: %w", err))
 	}
 
 	userDomain := domain.NewUser(
 		userModel.ID,
 		userModel.Username,
+		userModel.DisplayName,
 		"",
 		"",
 		"",

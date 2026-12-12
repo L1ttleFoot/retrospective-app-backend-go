@@ -10,6 +10,7 @@ import (
 type RefreshTokensResponse struct {
 	ID          string   `json:"id"`
 	Username    string   `json:"username"`
+	DisplayName string   `json:"displayName"`
 	Roles       []string `json:"roles"`
 	AccessToken string   `json:"token"`
 }
@@ -47,6 +48,7 @@ func (h *UsersHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 	response := RefreshTokensResponse{
 		ID:          userDomain.ID,
 		Username:    userDomain.Username,
+		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
 		AccessToken: userDomain.AccessToken,
 	}

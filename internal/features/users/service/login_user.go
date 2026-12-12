@@ -54,6 +54,7 @@ func (s *UsersService) LoginUser(ctx context.Context, user domain.User) (domain.
 	domainUser = domain.NewUser(
 		domainUser.ID,
 		domainUser.Username,
+		domainUser.DisplayName,
 		"",
 		accessToken,
 		refreshToken,

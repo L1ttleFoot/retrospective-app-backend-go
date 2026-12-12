@@ -22,7 +22,7 @@ func NewConfig() (Config, error) {
 }
 
 type LoginConfig struct {
-	Token string `envconfig:"TG_TOKEN" required:"true"`
+	ClientID string `envconfig:"TELEGRAM_CLIENT_ID" required:"true"`
 }
 
 func NewLoginConfigMust() LoginConfig {

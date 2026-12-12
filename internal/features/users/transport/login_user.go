@@ -17,6 +17,7 @@ type LoginUserRequest struct {
 type LoginUserResponse struct {
 	ID          string   `json:"id"`
 	Username    string   `json:"username"`
+	DisplayName string   `json:"displayName"`
 	AccessToken string   `json:"token"`
 	Roles       []string `json:"roles"`
 }

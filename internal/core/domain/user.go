@@ -9,6 +9,7 @@ type User struct {
 	ID           string
 	TelegramID   *int64
 	Username     string
+	DisplayName  string
 	Password     string
 	AccessToken  string
 	RefreshToken string
@@ -20,14 +21,12 @@ type TelegramAuthData struct {
 	FirstName string
 	LastName  string
 	Username  string
-	PhotoURL  string
-	AuthDate  int64
-	Hash      string
 }
 
 func NewUser(
 	id string,
 	username string,
+	displayName string,
 	password string,
 	accessToken string,
 	refreshToken string,
@@ -36,6 +35,7 @@ func NewUser(
 	return User{
 		ID:           id,
 		Username:     username,
+		DisplayName:  displayName,
 		Password:     password,
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,

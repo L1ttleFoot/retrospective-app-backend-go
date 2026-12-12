@@ -9,8 +9,9 @@ import (
 )
 
 type CreateUserRequest struct {
-	Username string `json:"username" validate:"required"`
-	Password string `json:"password" validate:"required"`
+	Username    string `json:"username" validate:"required"`
+	DisplayName string `json:"displayName"`
+	Password    string `json:"password" validate:"required"`
 }
 
 type CreateUserResponse struct {

@@ -2,25 +2,21 @@ package users_service
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"golang-clean-server/internal/core/domain"
 	core_errors "golang-clean-server/internal/core/errors"
 	core_service_tokens "golang-clean-server/internal/core/service/tokens"
-	"sort"
-	"strings"
 	"time"
 )
 
-func (s *UsersService) LoginWithTelegram(ctx context.Context, tgData domain.TelegramAuthData) (domain.User, error) {
+func (s *UsersService) LoginWithTelegram(ctx context.Context, idToken string) (domain.User, error) {
 
-	if err := verifyTelegramAuth(tgData, s.telegramBotToken); err != nil {
-		return domain.User{}, fmt.Errorf("verify telegram auth: %w", err)
+	tgData, err := s.tgVerifier.VerifyIDToken(ctx, idToken)
+	if err != nil {
+		return domain.User{}, fmt.Errorf("telegram auth invalid: %w: %v", core_errors.ErrUnauthorized, err)
 	}
 
-	domainUser, err := s.usersRepository.GetOrCreateByTelegramID(ctx, tgData.ID)
+	domainUser, err := s.usersRepository.GetOrCreateByTelegramID(ctx, tgData.ID, tgData.FirstName)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("get or create user by telegram id: %w", err)
 	}
@@ -45,6 +41,7 @@ func (s *UsersService) LoginWithTelegram(ctx context.Context, tgData domain.Tele
 	u := domain.NewUser(
 		domainUser.ID,
 		domainUser.Username,
+		domainUser.DisplayName,
 		"",
 		accessToken,
 		refreshToken,
@@ -54,44 +51,4 @@ func (s *UsersService) LoginWithTelegram(ctx context.Context, tgData domain.Tele
 	u.TelegramID = domainUser.TelegramID
 
 	return u, nil
-}
-
-func verifyTelegramAuth(data domain.TelegramAuthData, botToken string) error {
-	if data.ID == 0 || data.AuthDate == 0 || data.Hash == "" {
-		return fmt.Errorf("missing required telegram auth fields: %w", core_errors.ErrUnauthorized)
-	}
-
-	if time.Now().Unix()-data.AuthDate > 300 {
-		return fmt.Errorf("telegram auth data expired: %w", core_errors.ErrUnauthorized)
-	}
-
-	var parts []string
-	parts = append(parts, fmt.Sprintf("auth_date=%d", data.AuthDate))
-	if data.FirstName != "" {
-		parts = append(parts, fmt.Sprintf("first_name=%s", data.FirstName))
-	}
-	parts = append(parts, fmt.Sprintf("id=%d", data.ID))
-	if data.LastName != "" {
-		parts = append(parts, fmt.Sprintf("last_name=%s", data.LastName))
-	}
-	if data.PhotoURL != "" {
-		parts = append(parts, fmt.Sprintf("photo_url=%s", data.PhotoURL))
-	}
-	if data.Username != "" {
-		parts = append(parts, fmt.Sprintf("username=%s", data.Username))
-	}
-
-	sort.Strings(parts)
-	dataCheckString := strings.Join(parts, "\n")
-
-	secretKey := sha256.Sum256([]byte(botToken))
-	mac := hmac.New(sha256.New, secretKey[:])
-	mac.Write([]byte(dataCheckString))
-	expectedHash := hex.EncodeToString(mac.Sum(nil))
-
-	if !hmac.Equal([]byte(expectedHash), []byte(data.Hash)) {
-		return fmt.Errorf("invalid telegram hash: %w", core_errors.ErrUnauthorized)
-	}
-
-	return nil
 }
