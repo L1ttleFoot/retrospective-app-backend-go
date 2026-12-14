@@ -10,6 +10,24 @@ import (
 	"time"
 )
 
+const deleteTemplate = `-- name: DeleteTemplate :execrows
+DELETE FROM templates
+WHERE id=$1 AND author_id=$2
+`
+
+type DeleteTemplateParams struct {
+	ID       string `json:"id"`
+	AuthorID string `json:"author_id"`
+}
+
+func (q *Queries) DeleteTemplate(ctx context.Context, arg DeleteTemplateParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteTemplate, arg.ID, arg.AuthorID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getSectionsByTemplateId = `-- name: GetSectionsByTemplateId :many
 SELECT id, title, color, template_id
 FROM templates_sections

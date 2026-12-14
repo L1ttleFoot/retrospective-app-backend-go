@@ -20,6 +20,22 @@ SELECT (SELECT id FROM target_reaction), sqlc.arg(message_id), sqlc.arg(author_i
 WHERE EXISTS (SELECT 1 FROM target_reaction)
 AND NOT EXISTS (SELECT 1 FROM deleted);
 
+-- name: GetBoardIdBySectionId :one
+SELECT board_id
+FROM sections
+WHERE id=sqlc.arg(id);
+
+-- name: GetBoardOwnerIdBySectionId :one
+SELECT b.owner_id
+FROM sections s
+JOIN boards b ON b.id = s.board_id
+WHERE s.id=sqlc.arg(section_id);
+
+-- name: GetMessageById :one
+SELECT id, text, author_id, created_at, updated_at, pinned_at, section_id
+FROM messages
+WHERE id=sqlc.arg(id);
+
 -- name: GetMessagesBySectionID :many
 SELECT
     m.id,

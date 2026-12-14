@@ -37,6 +37,99 @@ func (q *Queries) GetBoardById(ctx context.Context, id string) (GetBoardByIdRow,
 	return i, err
 }
 
+const getBoardOwnerId = `-- name: GetBoardOwnerId :one
+SELECT owner_id
+FROM boards
+WHERE id=$1
+`
+
+func (q *Queries) GetBoardOwnerId(ctx context.Context, id string) (string, error) {
+	row := q.db.QueryRow(ctx, getBoardOwnerId, id)
+	var owner_id string
+	err := row.Scan(&owner_id)
+	return owner_id, err
+}
+
+const getBoardsByOwnerId = `-- name: GetBoardsByOwnerId :many
+SELECT id, title, owner_id, created_at, is_locked
+FROM boards
+WHERE owner_id=$1
+`
+
+type GetBoardsByOwnerIdRow struct {
+	ID        string    `json:"id"`
+	Title     string    `json:"title"`
+	OwnerID   string    `json:"owner_id"`
+	CreatedAt time.Time `json:"created_at"`
+	IsLocked  bool      `json:"is_locked"`
+}
+
+func (q *Queries) GetBoardsByOwnerId(ctx context.Context, ownerID string) ([]GetBoardsByOwnerIdRow, error) {
+	rows, err := q.db.Query(ctx, getBoardsByOwnerId, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetBoardsByOwnerIdRow
+	for rows.Next() {
+		var i GetBoardsByOwnerIdRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.OwnerID,
+			&i.CreatedAt,
+			&i.IsLocked,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getSectionsByBoardId = `-- name: GetSectionsByBoardId :many
+SELECT id, title, color, board_id, created_at
+FROM sections
+WHERE board_id=$1
+`
+
+type GetSectionsByBoardIdRow struct {
+	ID        string    `json:"id"`
+	Title     string    `json:"title"`
+	Color     string    `json:"color"`
+	BoardID   string    `json:"board_id"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+func (q *Queries) GetSectionsByBoardId(ctx context.Context, boardID string) ([]GetSectionsByBoardIdRow, error) {
+	rows, err := q.db.Query(ctx, getSectionsByBoardId, boardID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetSectionsByBoardIdRow
+	for rows.Next() {
+		var i GetSectionsByBoardIdRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Color,
+			&i.BoardID,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const isSectionLocked = `-- name: IsSectionLocked :one
 SELECT b.is_locked
 FROM boards b

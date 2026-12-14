@@ -8,3 +8,7 @@ ORDER BY created_at;
 SELECT id, title, color, template_id
 FROM templates_sections
 WHERE template_id=ANY(sqlc.arg(template_id)::uuid[]);
+
+-- name: DeleteTemplate :execrows
+DELETE FROM templates
+WHERE id=sqlc.arg(id) AND author_id=sqlc.arg(author_id);

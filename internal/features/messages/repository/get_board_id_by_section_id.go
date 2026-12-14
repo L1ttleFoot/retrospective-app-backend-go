@@ -12,15 +12,8 @@ func (r *MessagesRepository) GetBoardIdBySectionId(ctx context.Context, sectionI
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	query := `
-	SELECT board_id
-	FROM sections
-	WHERE id = $1
-	`
-
-	var boardId string
-
-	if err := r.pool.QueryRow(ctx, query, sectionId).Scan(&boardId); err != nil {
+	boardId, err := r.q.GetBoardIdBySectionId(ctx, sectionId)
+	if err != nil {
 		return "", core_errors.FromPG(fmt.Errorf("get board id by section id: %w", err))
 	}
 
