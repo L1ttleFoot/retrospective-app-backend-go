@@ -27,8 +27,5 @@ func (r *BoardsRepository) CreateBoard(ctx context.Context, board domain.Board) 
 
 	boardDomain := domain.NewBoard(board.ID, board.Title, board.OwnerID, board.CreatedAt)
 
-	cacheKey := fmt.Sprintf("board:owner:%s", board.OwnerID)
-	_ = r.cache.Delete(ctx, cacheKey)
-
 	return boardDomain, nil
 }
