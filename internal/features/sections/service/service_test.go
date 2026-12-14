@@ -3,6 +3,7 @@ package sections_service
 import (
 	"context"
 	"golang-clean-server/internal/core/domain"
+	core_errors "golang-clean-server/internal/core/errors"
 	"testing"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 type mockServiceRepository struct {
 	messages map[string]domain.Message
 	sections map[string]domain.Section
+	owners   map[string]string
 }
 
 func newMockBoardsRepository() *mockServiceRepository {
@@ -43,6 +45,10 @@ func (m *mockServiceRepository) GetMessagesBySectionId(ctx context.Context, sect
 	return result, nil
 }
 
+func (m *mockServiceRepository) GetBoardOwnerId(ctx context.Context, boardId string) (string, error) {
+	return m.owners[boardId], nil
+}
+
 func timeNow() time.Time {
 	return time.Now()
 }
@@ -50,6 +56,7 @@ func timeNow() time.Time {
 func TestSectionsService_CreateSections(t *testing.T) {
 
 	mockRepo := newMockBoardsRepository()
+	mockRepo.owners = map[string]string{"1": "u1"}
 
 	sections := []domain.Section{
 		domain.NewSection("1", "test-title-1", "red", "1", timeNow()),
@@ -59,12 +66,28 @@ func TestSectionsService_CreateSections(t *testing.T) {
 
 	service := NewSectionsService(mockRepo)
 
-	result, err := service.CreateSections(context.Background(), sections)
+	result, err := service.CreateSections(context.Background(), sections, "u1")
 
 	require.NoError(t, err)
 	require.NotNil(t, result)
 	require.Len(t, result, 3)
 	require.Len(t, mockRepo.sections, 3)
+}
+
+func TestSectionsService_CreateSections_ForbiddenForStranger(t *testing.T) {
+	mockRepo := newMockBoardsRepository()
+	mockRepo.owners = map[string]string{"1": "u1"}
+
+	sections := []domain.Section{
+		domain.NewSection("1", "test-title-1", "red", "1", timeNow()),
+	}
+
+	service := NewSectionsService(mockRepo)
+
+	_, err := service.CreateSections(context.Background(), sections, "stranger")
+
+	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.Empty(t, mockRepo.sections)
 }
 
 func TestSectionsService_GetMessagesBySectionId(t *testing.T) {

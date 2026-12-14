@@ -7,7 +7,7 @@ import (
 	core_errors "golang-clean-server/internal/core/errors"
 )
 
-func (s *MessagesService) PatchMessage(ctx context.Context, messageId string, messagePatch domain.MessagePatch) (domain.Message, error) {
+func (s *MessagesService) PatchMessage(ctx context.Context, messageId, userId string, messagePatch domain.MessagePatch) (domain.Message, error) {
 
 	if err := messagePatch.ValidatePatchMessage(); err != nil {
 		return domain.Message{}, fmt.Errorf("validate message patch: %w", err)
@@ -19,6 +19,10 @@ func (s *MessagesService) PatchMessage(ctx context.Context, messageId string, me
 	}
 
 	if err := s.SectionLockStatus(ctx, currentMessage.SectionID); err != nil {
+		return domain.Message{}, err
+	}
+
+	if err := s.authorizeMessage(ctx, currentMessage, userId, true); err != nil {
 		return domain.Message{}, err
 	}
 

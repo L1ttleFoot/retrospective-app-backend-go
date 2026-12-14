@@ -5,7 +5,16 @@ import (
 	"fmt"
 )
 
-func (s *MessagesService) PinMessage(ctx context.Context, messageId string) error {
+func (s *MessagesService) PinMessage(ctx context.Context, messageId, userId string) error {
+
+	message, err := s.messagesRepository.GetMessageById(ctx, messageId)
+	if err != nil {
+		return fmt.Errorf("get message by id: %w", err)
+	}
+
+	if err := s.authorizeMessage(ctx, message, userId, false); err != nil {
+		return err
+	}
 
 	if err := s.messagesRepository.PinMessage(ctx, messageId); err != nil {
 		return fmt.Errorf("pin message :%w", err)
@@ -14,7 +23,16 @@ func (s *MessagesService) PinMessage(ctx context.Context, messageId string) erro
 	return nil
 }
 
-func (s *MessagesService) UnpinMessage(ctx context.Context, messageId string) error {
+func (s *MessagesService) UnpinMessage(ctx context.Context, messageId, userId string) error {
+
+	message, err := s.messagesRepository.GetMessageById(ctx, messageId)
+	if err != nil {
+		return fmt.Errorf("get message by id: %w", err)
+	}
+
+	if err := s.authorizeMessage(ctx, message, userId, false); err != nil {
+		return err
+	}
 
 	if err := s.messagesRepository.UnpinMessage(ctx, messageId); err != nil {
 		return fmt.Errorf("unpin message :%w", err)

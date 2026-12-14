@@ -17,7 +17,7 @@ type SectionsHandler struct {
 }
 
 type SectionsService interface {
-	CreateSections(ctx context.Context, sections []domain.Section) ([]domain.Section, error)
+	CreateSections(ctx context.Context, sections []domain.Section, userId string) ([]domain.Section, error)
 	GetMessagesBySectionId(ctx context.Context, sectionId string, userId *string) ([]domain.Message, error)
 }
 
@@ -34,9 +34,10 @@ func NewSectionsHandler(
 func (h *SectionsHandler) Routes() []core_server.Route {
 	return []core_server.Route{
 		{
-			Method:  http.MethodPost,
-			Path:    "/sections",
-			Handler: h.CreateSections,
+			Method:     http.MethodPost,
+			Path:       "/sections",
+			Handler:    h.CreateSections,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
 			Method:     http.MethodGet,

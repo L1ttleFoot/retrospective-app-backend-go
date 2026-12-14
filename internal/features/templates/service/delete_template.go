@@ -5,10 +5,10 @@ import (
 	"fmt"
 )
 
-func (s *TemplatesService) DeleteTemplate(ctx context.Context, templateId string) error {
+func (s *TemplatesService) DeleteTemplate(ctx context.Context, templateId string, userId string) error {
 
-	if err := s.templateRepository.DeleteTemplate(ctx, templateId); err != nil {
-		return fmt.Errorf("delete message: %w", err)
+	if err := s.templateRepository.DeleteTemplate(ctx, templateId, userId); err != nil {
+		return fmt.Errorf("delete template: %w", err)
 	}
 
 	return nil

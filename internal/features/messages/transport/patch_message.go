@@ -3,6 +3,7 @@ package messages_transport
 import (
 	"golang-clean-server/internal/core/domain"
 	core_logger "golang-clean-server/internal/core/logger"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_request "golang-clean-server/internal/core/transport/request"
 	core_response "golang-clean-server/internal/core/transport/response"
 	core_types "golang-clean-server/internal/core/transport/types"
@@ -31,6 +32,8 @@ func (h *MessagesHandler) PatchMessage(w http.ResponseWriter, r *http.Request) {
 
 	log := core_logger.FromContext(ctx)
 
+	claims := core_service_tokens.FromContext(ctx)
+
 	responseHandler := core_response.NewResponseHandler(log, w)
 
 	messageId, err := core_request.GetPathValue(r, "id")
@@ -48,7 +51,7 @@ func (h *MessagesHandler) PatchMessage(w http.ResponseWriter, r *http.Request) {
 
 	messagePatch := messagePatchFromRequest(request)
 
-	messageDomain, err := h.messagesService.PatchMessage(ctx, messageId, messagePatch)
+	messageDomain, err := h.messagesService.PatchMessage(ctx, messageId, claims.UserID, messagePatch)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed tp patch message")
 		return

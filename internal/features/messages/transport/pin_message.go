@@ -2,6 +2,7 @@ package messages_transport
 
 import (
 	core_logger "golang-clean-server/internal/core/logger"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_request "golang-clean-server/internal/core/transport/request"
 	core_response "golang-clean-server/internal/core/transport/response"
 	"net/http"
@@ -13,6 +14,8 @@ func (h *MessagesHandler) PinMessage(w http.ResponseWriter, r *http.Request) {
 
 	log := core_logger.FromContext(ctx)
 
+	claims := core_service_tokens.FromContext(ctx)
+
 	responseHandler := core_response.NewResponseHandler(log, w)
 
 	messageId, err := core_request.GetPathValue(r, "id")
@@ -21,7 +24,7 @@ func (h *MessagesHandler) PinMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.messagesService.PinMessage(ctx, messageId); err != nil {
+	if err := h.messagesService.PinMessage(ctx, messageId, claims.UserID); err != nil {
 		responseHandler.ErrorResponse(err, "failed to pin message")
 		return
 	}
@@ -43,7 +46,9 @@ func (h *MessagesHandler) UnpinMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.messagesService.UnpinMessage(ctx, messageId); err != nil {
+	claims := core_service_tokens.FromContext(ctx)
+
+	if err := h.messagesService.UnpinMessage(ctx, messageId, claims.UserID); err != nil {
 		responseHandler.ErrorResponse(err, "failed to unpin message")
 		return
 	}

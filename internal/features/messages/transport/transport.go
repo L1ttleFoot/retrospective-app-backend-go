@@ -16,10 +16,10 @@ type MessagesHandler struct {
 
 type MessagesService interface {
 	CreateMessage(ctx context.Context, message domain.Message) (domain.Message, error)
-	PatchMessage(ctx context.Context, messageId string, messagePatch domain.MessagePatch) (domain.Message, error)
-	DeleteMessage(ctx context.Context, messageId string) error
-	PinMessage(ctx context.Context, messageId string) error
-	UnpinMessage(ctx context.Context, messageId string) error
+	PatchMessage(ctx context.Context, messageId, userId string, messagePatch domain.MessagePatch) (domain.Message, error)
+	DeleteMessage(ctx context.Context, messageId, userId string) error
+	PinMessage(ctx context.Context, messageId, userId string) error
+	UnpinMessage(ctx context.Context, messageId, userId string) error
 	SetReaction(ctx context.Context, reactionName, messageId, authorId string) error
 }
 
@@ -43,28 +43,28 @@ func (h *MessagesHandler) Router() []core_server.Route {
 			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
-			Method:  http.MethodDelete,
-			Path:    "/messages/{id}",
-			Handler: h.DeleteMessage,
-			//Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Method:     http.MethodDelete,
+			Path:       "/messages/{id}",
+			Handler:    h.DeleteMessage,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
-			Method:  http.MethodPatch,
-			Path:    "/messages/{id}",
-			Handler: h.PatchMessage,
-			//Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager)},
+			Method:     http.MethodPatch,
+			Path:       "/messages/{id}",
+			Handler:    h.PatchMessage,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
-			Method:  http.MethodPost,
-			Path:    "/messages/{id}/pin",
-			Handler: h.PinMessage,
-			//Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Method:     http.MethodPost,
+			Path:       "/messages/{id}/pin",
+			Handler:    h.PinMessage,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
-			Method:  http.MethodPost,
-			Path:    "/messages/{id}/unpin",
-			Handler: h.UnpinMessage,
-			//Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Method:     http.MethodPost,
+			Path:       "/messages/{id}/unpin",
+			Handler:    h.UnpinMessage,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
 			Method:     http.MethodPost,
