@@ -13,9 +13,10 @@ import (
 )
 
 type mockMessagesRepository struct {
-	messages       map[string]domain.Message
-	boardBySection map[string]string
-	lockedSections map[string]bool
+	messages            map[string]domain.Message
+	boardBySection      map[string]string
+	boardOwnerBySection map[string]string
+	lockedSections      map[string]bool
 }
 
 func newMockMessagesRepository() *mockMessagesRepository {
@@ -56,6 +57,10 @@ func (m *mockMessagesRepository) GetBoardIdBySectionId(ctx context.Context, sect
 		return board, nil
 	}
 	return "board-1", nil
+}
+
+func (m *mockMessagesRepository) GetBoardOwnerIdBySectionId(ctx context.Context, sectionId string) (string, error) {
+	return m.boardOwnerBySection[sectionId], nil
 }
 
 func (m *mockMessagesRepository) IsSectionLocked(ctx context.Context, sectionId string) (bool, error) {
@@ -178,7 +183,7 @@ func TestMessagesService_PatchMessage(t *testing.T) {
 
 	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
 
-	result, err := service.PatchMessage(context.Background(), "1", patch)
+	result, err := service.PatchMessage(context.Background(), "1", "author-1", patch)
 
 	require.NoError(t, err)
 	require.NotNil(t, result)
@@ -194,7 +199,7 @@ func TestMessagesService_PatchMessage_MoveAcrossBoardsRejected(t *testing.T) {
 
 	patch := domain.MessagePatch{SectionID: nullableString("s2")}
 
-	_, err := service.PatchMessage(context.Background(), "1", patch)
+	_, err := service.PatchMessage(context.Background(), "1", "a1", patch)
 
 	require.ErrorIs(t, err, core_errors.ErrInvalidArgument)
 	require.Equal(t, "s1", mockRepo.messages["1"].SectionID)
@@ -209,7 +214,7 @@ func TestMessagesService_PatchMessage_LockedBoard(t *testing.T) {
 
 	patch := domain.MessagePatch{Text: nullableString("updated text")}
 
-	_, err := service.PatchMessage(context.Background(), "1", patch)
+	_, err := service.PatchMessage(context.Background(), "1", "a1", patch)
 
 	require.ErrorIs(t, err, core_errors.ErrForbidden)
 	require.Equal(t, "text", mockRepo.messages["1"].Text)
@@ -221,8 +226,71 @@ func TestMessagesService_DeleteMessage(t *testing.T) {
 
 	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
 
-	err := service.DeleteMessage(context.Background(), "1")
+	err := service.DeleteMessage(context.Background(), "1", "a1")
 
 	require.NoError(t, err)
 	require.Equal(t, 0, len(mockRepo.messages))
+}
+
+func TestMessagesService_DeleteMessage_ForbiddenForStranger(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+	mockRepo.boardOwnerBySection = map[string]string{"s1": "owner-1"}
+
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
+
+	err := service.DeleteMessage(context.Background(), "1", "stranger")
+
+	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.Equal(t, 1, len(mockRepo.messages))
+}
+
+func TestMessagesService_DeleteMessage_AllowedForBoardOwner(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+	mockRepo.boardOwnerBySection = map[string]string{"s1": "owner-1"}
+
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
+
+	err := service.DeleteMessage(context.Background(), "1", "owner-1")
+
+	require.NoError(t, err)
+	require.Equal(t, 0, len(mockRepo.messages))
+}
+
+func TestMessagesService_PatchMessage_ForbiddenForStranger(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+	mockRepo.boardOwnerBySection = map[string]string{"s1": "owner-1"}
+
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
+
+	_, err := service.PatchMessage(context.Background(), "1", "stranger", domain.MessagePatch{Text: nullableString("hack")})
+
+	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.Equal(t, "text", mockRepo.messages["1"].Text)
+}
+
+func TestMessagesService_PinMessage_ForbiddenForAuthor(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+	mockRepo.boardOwnerBySection = map[string]string{"s1": "owner-1"}
+
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
+
+	err := service.PinMessage(context.Background(), "1", "a1")
+
+	require.ErrorIs(t, err, core_errors.ErrForbidden)
+}
+
+func TestMessagesService_PinMessage_AllowedForBoardOwner(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+	mockRepo.boardOwnerBySection = map[string]string{"s1": "owner-1"}
+
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
+
+	err := service.PinMessage(context.Background(), "1", "owner-1")
+
+	require.NoError(t, err)
 }

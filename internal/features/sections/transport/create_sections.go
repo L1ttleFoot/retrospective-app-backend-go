@@ -3,6 +3,7 @@ package sections_transport
 import (
 	"golang-clean-server/internal/core/domain"
 	core_logger "golang-clean-server/internal/core/logger"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_request "golang-clean-server/internal/core/transport/request"
 	core_response "golang-clean-server/internal/core/transport/response"
 	"net/http"
@@ -35,6 +36,8 @@ func (h *SectionsHandler) CreateSections(w http.ResponseWriter, r *http.Request)
 
 	log := core_logger.FromContext(ctx)
 
+	claims := core_service_tokens.FromContext(ctx)
+
 	responseHandler := core_response.NewResponseHandler(log, w)
 
 	var request CreateSectionsRequest
@@ -51,7 +54,7 @@ func (h *SectionsHandler) CreateSections(w http.ResponseWriter, r *http.Request)
 		domainSections = append(domainSections, newSection)
 	}
 
-	domainSections, err := h.sectionsService.CreateSections(ctx, domainSections)
+	domainSections, err := h.sectionsService.CreateSections(ctx, domainSections, claims.UserID)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create sections")
 		return

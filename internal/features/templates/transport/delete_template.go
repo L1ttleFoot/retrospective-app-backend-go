@@ -2,6 +2,7 @@ package templates_transport
 
 import (
 	core_logger "golang-clean-server/internal/core/logger"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_request "golang-clean-server/internal/core/transport/request"
 	core_response "golang-clean-server/internal/core/transport/response"
 	"net/http"
@@ -20,8 +21,10 @@ func (h *TemplatesHandler) DeleteTemplate(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	if err := h.templatesService.DeleteTemplate(ctx, templateId); err != nil {
-		responseHandler.ErrorResponse(err, "")
+	claims := core_service_tokens.FromContext(ctx)
+
+	if err := h.templatesService.DeleteTemplate(ctx, templateId, claims.UserID); err != nil {
+		responseHandler.ErrorResponse(err, "failed to delete template")
 		return
 	}
 

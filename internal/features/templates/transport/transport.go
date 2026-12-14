@@ -17,7 +17,7 @@ type TemplatesHandler struct {
 type TemplatesService interface {
 	CreateTemplate(ctx context.Context, template domain.Template) (domain.Template, error)
 	GetTemplates(ctx context.Context, ownerId string) ([]domain.Template, error)
-	DeleteTemplate(ctx context.Context, templateId string) error
+	DeleteTemplate(ctx context.Context, templateId string, userId string) error
 }
 
 func NewTemplatesHandler(
