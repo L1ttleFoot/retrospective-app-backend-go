@@ -176,8 +176,13 @@ func Metrics() Middleware {
 
 			duration := time.Since(start).Seconds()
 
-			httpDuration.WithLabelValues(r.URL.Path, r.Method).Observe(duration)
-			httpRequestsTotal.WithLabelValues(r.URL.Path, r.Method, strconv.Itoa(rw.GetStatusCode())).Inc()
+			path := r.Pattern
+			if path == "" {
+				path = "unmatched"
+			}
+
+			httpDuration.WithLabelValues(path, r.Method).Observe(duration)
+			httpRequestsTotal.WithLabelValues(path, r.Method, strconv.Itoa(rw.GetStatusCode())).Inc()
 		})
 	}
 }
