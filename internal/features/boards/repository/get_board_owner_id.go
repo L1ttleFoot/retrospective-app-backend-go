@@ -12,17 +12,9 @@ func (r *BoardsRepository) GetBoardOwnerId(ctx context.Context, boardId string) 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	query := `
-	SELECT owner_id
-	FROM boards
-	WHERE id=$1;
-	`
-
-	var ownerId string
-
-	err := r.pool.QueryRow(ctx, query, boardId).Scan(&ownerId)
+	ownerId, err := r.q.GetBoardOwnerId(ctx, boardId)
 	if err != nil {
-		return "", core_errors.FromPG(fmt.Errorf("board with id %s: %w", boardId, err))
+		return "", core_errors.FromPG(fmt.Errorf("get board owner: %w", err))
 	}
 
 	return ownerId, nil

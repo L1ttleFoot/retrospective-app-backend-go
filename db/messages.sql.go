@@ -47,6 +47,64 @@ func (q *Queries) CreateMessage(ctx context.Context, arg CreateMessageParams) (C
 	return i, err
 }
 
+const getBoardIdBySectionId = `-- name: GetBoardIdBySectionId :one
+SELECT board_id
+FROM sections
+WHERE id=$1
+`
+
+func (q *Queries) GetBoardIdBySectionId(ctx context.Context, id string) (string, error) {
+	row := q.db.QueryRow(ctx, getBoardIdBySectionId, id)
+	var board_id string
+	err := row.Scan(&board_id)
+	return board_id, err
+}
+
+const getBoardOwnerIdBySectionId = `-- name: GetBoardOwnerIdBySectionId :one
+SELECT b.owner_id
+FROM sections s
+JOIN boards b ON b.id = s.board_id
+WHERE s.id=$1
+`
+
+func (q *Queries) GetBoardOwnerIdBySectionId(ctx context.Context, sectionID string) (string, error) {
+	row := q.db.QueryRow(ctx, getBoardOwnerIdBySectionId, sectionID)
+	var owner_id string
+	err := row.Scan(&owner_id)
+	return owner_id, err
+}
+
+const getMessageById = `-- name: GetMessageById :one
+SELECT id, text, author_id, created_at, updated_at, pinned_at, section_id
+FROM messages
+WHERE id=$1
+`
+
+type GetMessageByIdRow struct {
+	ID        string     `json:"id"`
+	Text      string     `json:"text"`
+	AuthorID  string     `json:"author_id"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	PinnedAt  *time.Time `json:"pinned_at"`
+	SectionID string     `json:"section_id"`
+}
+
+func (q *Queries) GetMessageById(ctx context.Context, id string) (GetMessageByIdRow, error) {
+	row := q.db.QueryRow(ctx, getMessageById, id)
+	var i GetMessageByIdRow
+	err := row.Scan(
+		&i.ID,
+		&i.Text,
+		&i.AuthorID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.PinnedAt,
+		&i.SectionID,
+	)
+	return i, err
+}
+
 const getMessagesBySectionID = `-- name: GetMessagesBySectionID :many
 SELECT
     m.id,
