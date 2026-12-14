@@ -8,19 +8,19 @@ import (
 	"time"
 )
 
-func (r *UsersRepository) PatchUser(ctx context.Context, userId string, user domain.User) (domain.User, error) {
+func (r *UsersRepository) PatchUser(ctx context.Context, user domain.User) (domain.User, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
 	query := `
 		UPDATE users 
-		SET username=$1
-		WHERE id=$2
+		SET username=$1, display_name=$2
+		WHERE id=$3
 		RETURNING id, username, display_name;
 	`
 
-	row := r.pool.QueryRow(ctx, query, user.Username, userId)
+	row := r.pool.QueryRow(ctx, query, user.Username, user.DisplayName, user.ID)
 
 	var userModel UserModel
 

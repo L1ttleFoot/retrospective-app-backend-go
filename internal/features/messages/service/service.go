@@ -7,12 +7,7 @@ import (
 
 type MessagesService struct {
 	messagesRepository MessagesRepository
-	rmqPublisher       MessageEventPublisher
 	eventBroadcaster   EventBroadcaster
-}
-
-type MessageEventPublisher interface {
-	PublishMessageCreated(ctx context.Context, queue string, msg domain.Message) error
 }
 
 type EventBroadcaster interface {
@@ -34,12 +29,10 @@ type MessagesRepository interface {
 
 func NewMessagesService(
 	messagesRepository MessagesRepository,
-	rmqPublisher MessageEventPublisher,
 	eventBroadcaster EventBroadcaster,
 ) *MessagesService {
 	return &MessagesService{
 		messagesRepository: messagesRepository,
-		rmqPublisher:       rmqPublisher,
 		eventBroadcaster:   eventBroadcaster,
 	}
 }

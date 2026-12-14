@@ -59,6 +59,7 @@ func (h *UsersHandler) LoginUser(w http.ResponseWriter, r *http.Request) {
 	response := LoginUserResponse{
 		ID:          userDomain.ID,
 		Username:    userDomain.Username,
+		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
 		AccessToken: userDomain.AccessToken,
 	}

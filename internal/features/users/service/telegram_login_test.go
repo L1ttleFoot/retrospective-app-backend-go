@@ -46,7 +46,7 @@ func (f *fakeUsersRepository) GetUserByUsername(ctx context.Context, username st
 	return domain.User{}, nil
 }
 
-func (f *fakeUsersRepository) PatchUser(ctx context.Context, id string, patch domain.User) (domain.User, error) {
+func (f *fakeUsersRepository) PatchUser(ctx context.Context, patch domain.User) (domain.User, error) {
 	return domain.User{}, nil
 }
 

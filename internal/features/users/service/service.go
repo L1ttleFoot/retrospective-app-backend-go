@@ -23,7 +23,7 @@ type UsersRepository interface {
 	GetUser(ctx context.Context, userId string) (domain.User, error)
 	DeleteUser(ctx context.Context, userId string) error
 	GetUserByUsername(ctx context.Context, username string) (domain.User, error)
-	PatchUser(ctx context.Context, id string, patch domain.User) (domain.User, error)
+	PatchUser(ctx context.Context, patch domain.User) (domain.User, error)
 	GetOrCreateByTelegramID(ctx context.Context, tgId int64, firstName string) (domain.User, error)
 }
 

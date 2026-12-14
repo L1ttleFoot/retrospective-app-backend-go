@@ -19,6 +19,7 @@ type MessageEvent struct {
 	SectionId  string    `json:"sectionId"`
 	MessageId  string    `json:"messageId"`
 	AuthorId   string    `json:"authorId"`
+	Text       string    `json:"text"`
 	OccurredAt time.Time `json:"occurredAt"`
 }
 
@@ -55,6 +56,7 @@ func (r *MessagesRepository) CreateMessageWithOutbox(ctx context.Context, messag
 		SectionId:  message.SectionID,
 		MessageId:  row.ID,
 		AuthorId:   message.AuthorID,
+		Text:       message.Text,
 		OccurredAt: row.CreatedAt,
 	})
 	if err != nil {

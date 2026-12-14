@@ -8,7 +8,7 @@ import (
 
 func (s *UsersService) PatchUser(ctx context.Context, userId string, patch domain.UserPatch) (domain.User, error) {
 
-	if err := patch.Validate(); err != nil {
+	if err := patch.ValidatePatchUser(); err != nil {
 		return domain.User{}, fmt.Errorf("validate user patch: %w", err)
 	}
 
@@ -17,10 +17,12 @@ func (s *UsersService) PatchUser(ctx context.Context, userId string, patch domai
 		return domain.User{}, fmt.Errorf("get user: %w", err)
 	}
 
-	patchedUser, err := s.usersRepository.PatchUser(ctx, userId, user)
+	user.ApplyPatch(patch)
+
+	patchedUser, err := s.usersRepository.PatchUser(ctx, user)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("patch user: %w", err)
 	}
 
-	return patchedUser, err
+	return patchedUser, nil
 }

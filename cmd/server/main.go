@@ -7,7 +7,6 @@ import (
 	core_kafka "golang-clean-server/internal/core/kafka"
 	core_logger "golang-clean-server/internal/core/logger"
 	core_outbox "golang-clean-server/internal/core/outbox"
-	core_rabbitmq "golang-clean-server/internal/core/rabbitmq"
 	repository_cache "golang-clean-server/internal/core/repository/cache"
 	repository_pool "golang-clean-server/internal/core/repository/pool"
 	core_service_hasher "golang-clean-server/internal/core/service/hasher"
@@ -72,15 +71,6 @@ func main() {
 	eventBroker := core_sse.NewBroker()
 	go eventBroker.Listen()
 
-	logger.Debug("init rabbitmq connection")
-	rmqConn, err := core_rabbitmq.NewRabbitMqConnection(core_rabbitmq.NewConfigMust())
-	if err != nil {
-		panic(err)
-	}
-	defer rmqConn.Close()
-
-	rmqPublisher := core_rabbitmq.NewEventPublisher(rmqConn.Connection, logger.Logger)
-
 	kafkaConfig := core_kafka.NewConfigMust()
 	kafkaWriter := &kafka.Writer{
 		Addr:         kafka.TCP(kafkaConfig.Brokers...),
@@ -95,7 +85,7 @@ func main() {
 	usersTransport := core_init_features.InitUsers(pool, hasher, tokenManager, tgVerifier)
 	boardsTransport := core_init_features.InitBoards(pool, cache, tokenManager)
 	sectionsTransport := core_init_features.InitSections(pool, tokenManager)
-	messagesTransport := core_init_features.InitMessages(pool, tokenManager, rmqPublisher, eventBroker)
+	messagesTransport := core_init_features.InitMessages(pool, tokenManager, eventBroker)
 	templatesTransport := core_init_features.InitTemplates(pool, tokenManager)
 
 	reportsTransport := core_init_features.InitReports(pool, tokenManager)

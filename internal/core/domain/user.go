@@ -3,6 +3,7 @@ package domain
 import (
 	"fmt"
 	core_errors "golang-clean-server/internal/core/errors"
+	"time"
 )
 
 type User struct {
@@ -14,6 +15,7 @@ type User struct {
 	AccessToken  string
 	RefreshToken string
 	Roles        []string
+	CreatedAt    time.Time
 }
 
 type TelegramAuthData struct {
@@ -52,17 +54,41 @@ func (u *User) Validate() error {
 }
 
 type UserPatch struct {
-	Username Nullable[string]
+	Username    Nullable[string]
+	DisplayName Nullable[string]
 }
 
-func NewUserPatch(username Nullable[string]) UserPatch {
-	return UserPatch{Username: username}
+func NewUserPatch(
+	username Nullable[string],
+	displayName Nullable[string],
+) UserPatch {
+	return UserPatch{
+		Username:    username,
+		DisplayName: displayName,
+	}
 }
 
-func (p *UserPatch) Validate() error {
+func (p *UserPatch) ValidatePatchUser() error {
 	if p.Username.Set && p.Username.Value == nil {
 		return fmt.Errorf("username is required: %w", core_errors.ErrInvalidArgument)
 	}
+	if p.DisplayName.Set && p.DisplayName.Value == nil {
+		return fmt.Errorf("display name is required: %w", core_errors.ErrInvalidArgument)
+	}
 
 	return nil
+}
+
+func (u *User) ApplyPatch(patch UserPatch) {
+	if patch.Username.Set {
+		u.Username = *patch.Username.Value
+	}
+
+	if patch.DisplayName.Set {
+		if patch.DisplayName.Value == nil {
+			u.DisplayName = ""
+		} else {
+			u.DisplayName = *patch.DisplayName.Value
+		}
+	}
 }
