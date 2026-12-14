@@ -36,6 +36,7 @@ func (h *BoardsHandler) GetBoardsByOwnerId(w http.ResponseWriter, r *http.Reques
 	boardDomain, err := h.boardsService.GetBoardsByOwnerId(ctx, claims.UserID)
 	if err != nil {
 		responseHandler.ErrorResponse(err, " failed to get boards list")
+		return
 	}
 
 	boardsRespons := make([]BoardRespons, len(boardDomain))

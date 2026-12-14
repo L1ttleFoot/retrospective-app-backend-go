@@ -21,10 +21,6 @@ services:
       ADDR: ${ADDR}
       LOGGER_LEVEL: ${LOGGER_LEVEL}
 
-      RABBITMQ_HOST: ${RABBITMQ_HOST}
-      RABBITMQ_USER: ${RABBITMQ_USER}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
-
       KAFKA_BROKERS: ${KAFKA_BROKERS}
 
       ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET}
@@ -33,8 +29,6 @@ services:
       TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID}
     depends_on:
       redis_cache:
-        condition: service_started
-      rabbitmq:
         condition: service_started
       postgres_db:
         condition: service_healthy
@@ -63,11 +57,10 @@ services:
       TG_TOKEN: ${TG_TOKEN}
       TG_CHAT_ID: ${TG_CHAT_ID}
 
-      RABBITMQ_HOST: ${RABBITMQ_HOST}
-      RABBITMQ_USER: ${RABBITMQ_USER}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      KAFKA_BROKERS: ${KAFKA_BROKERS}
     depends_on:
-      - rabbitmq
+      kafka-init:
+        condition: service_completed_successfully
 
   moderation-app:
     container_name: moderation
@@ -164,20 +157,6 @@ services:
     ports: 
       - "3000:80"
 
-  rabbitmq:
-    image: rabbitmq:4-management
-    container_name: rabbitmq
-    restart: unless-stopped
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    environment:
-      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
-      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-      - rabbitmq_logs:/var/log/rabbitmq
-  
   kafka:
     image: apache/kafka:3.9.0
     container_name: kafka
@@ -200,6 +179,18 @@ services:
       KAFKA_NUM_PARTITIONS: 3
     volumes:
       - kafka_data:/var/lib/kafka/data
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:v1.5.1
+    container_name: kafka-ui
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    depends_on:
+      - kafka
 
   prometheus:
     image: prom/prometheus:v3.1.0
@@ -228,9 +219,6 @@ volumes:
   postgres_data:
   
   redis_data:
-
-  rabbitmq_data:
-  rabbitmq_logs:
 
   kafka_data:
 

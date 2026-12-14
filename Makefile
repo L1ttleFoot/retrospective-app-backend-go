@@ -7,7 +7,7 @@ run:
 	@go run cmd/server/main.go  
 
 run2: 
-	@set RABBITMQ_HOST=localhost&& go run cmd/notification/main.go
+	@set KAFKA_BROKERS=localhost:9092&& go run cmd/notification/main.go
 
 up:
 	@docker compose up -d --build

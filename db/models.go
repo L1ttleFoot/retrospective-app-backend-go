@@ -6,6 +6,8 @@ package db
 
 import (
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Board struct {
@@ -79,11 +81,14 @@ type TemplatesSection struct {
 }
 
 type User struct {
-	ID        string    `json:"id"`
-	Username  string    `json:"username"`
-	Password  string    `json:"password"`
-	IsGuest   bool      `json:"is_guest"`
-	CreatedAt time.Time `json:"created_at"`
+	ID          string      `json:"id"`
+	Username    string      `json:"username"`
+	Password    pgtype.Text `json:"password"`
+	IsGuest     bool        `json:"is_guest"`
+	CreatedAt   time.Time   `json:"created_at"`
+	TelegramID  pgtype.Int8 `json:"telegram_id"`
+	DisplayName string      `json:"display_name"`
+	UpdatedAt   time.Time   `json:"updated_at"`
 }
 
 type UserRole struct {

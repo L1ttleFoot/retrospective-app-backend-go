@@ -3,19 +3,22 @@ package users_transport
 import (
 	"golang-clean-server/internal/core/domain"
 	core_logger "golang-clean-server/internal/core/logger"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 	core_request "golang-clean-server/internal/core/transport/request"
 	core_response "golang-clean-server/internal/core/transport/response"
 	core_types "golang-clean-server/internal/core/transport/types"
 	"net/http"
 )
 
-type ParchUserRequest struct {
-	Username core_types.Nullable[string] `json:"username"`
+type PatchUserRequest struct {
+	Username    core_types.Nullable[string] `json:"username"`
+	DisplayName core_types.Nullable[string] `json:"displayName"`
 }
 
-type PatchUserRespose struct {
-	ID       string `json:"id"`
-	Username string `json:"username"`
+type PatchUserResponse struct {
+	ID          string `json:"id"`
+	Username    string `json:"username"`
+	DisplayName string `json:"displayName"`
 }
 
 func (h *UsersHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
@@ -26,13 +29,9 @@ func (h *UsersHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
 
 	responseHandler := core_response.NewResponseHandler(log, w)
 
-	userId, err := core_request.GetPathValue(r, "id")
-	if err != nil {
-		responseHandler.ErrorResponse(err, "invalid id format")
-		return
-	}
+	claims := core_service_tokens.FromContext(ctx)
 
-	var request ParchUserRequest
+	var request PatchUserRequest
 
 	if err := core_request.DecodeAndValidate(r, &request); err != nil {
 		responseHandler.ErrorResponse(err, "failed to decode and validate request")
@@ -41,17 +40,24 @@ func (h *UsersHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
 
 	userPatch := userPatchFromRequest(request)
 
-	userDomain, err := h.usersService.PatchUser(ctx, userId, userPatch)
+	userDomain, err := h.usersService.PatchUser(ctx, claims.UserID, userPatch)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed tp patch user")
 		return
 	}
 
-	response := PatchUserRespose{ID: userDomain.ID, Username: userDomain.Username}
+	response := PatchUserResponse{
+		ID:          userDomain.ID,
+		Username:    userDomain.Username,
+		DisplayName: userDomain.DisplayName,
+	}
 
 	responseHandler.JsonResponse(response, http.StatusOK)
 }
 
-func userPatchFromRequest(request ParchUserRequest) domain.UserPatch {
-	return domain.NewUserPatch(request.Username.ToDomain())
+func userPatchFromRequest(request PatchUserRequest) domain.UserPatch {
+	return domain.NewUserPatch(
+		request.Username.ToDomain(),
+		request.DisplayName.ToDomain(),
+	)
 }

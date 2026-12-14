@@ -8,8 +8,9 @@ import (
 )
 
 type MessageCreatedEvent struct {
-	Text      string    `json:"text"`
-	CreatedAt time.Time `json:"createdAt"`
+	Type       string    `json:"type"`
+	Text       string    `json:"text"`
+	OccurredAt time.Time `json:"occurredAt"`
 }
 
 func (h *NotificationHandler) SendNotification(body []byte) error {
@@ -20,9 +21,13 @@ func (h *NotificationHandler) SendNotification(body []byte) error {
 		return fmt.Errorf("unmarshal telegram message: %w", err)
 	}
 
+	if event.Type != "message.created" {
+		return nil
+	}
+
 	notification := domain.Notification{
 		Text:      event.Text,
-		CreatedAt: event.CreatedAt,
+		CreatedAt: event.OccurredAt,
 	}
 
 	if err := h.telegramService.SendNotification(notification); err != nil {

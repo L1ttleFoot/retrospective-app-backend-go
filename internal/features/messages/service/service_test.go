@@ -87,12 +87,6 @@ func (m *mockMessagesRepository) SetReaction(ctx context.Context, reaction strin
 	return nil
 }
 
-type mockMessageEventPublisher struct{}
-
-func (m *mockMessageEventPublisher) PublishMessageCreated(ctx context.Context, queue string, msg domain.Message) error {
-	return nil
-}
-
 type mockEventBroadcaster struct{}
 
 func (m *mockEventBroadcaster) Publish(boardID, eventType string, payload any) error {
@@ -118,7 +112,7 @@ func TestMessagesService_CreateMessage(t *testing.T) {
 		"section-1",
 	)
 
-	service := NewMessagesService(&mockMessagesRepository{}, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+	service := NewMessagesService(&mockMessagesRepository{}, &mockEventBroadcaster{})
 
 	result, err := service.CreateMessage(context.Background(), msg)
 
@@ -132,7 +126,7 @@ func TestMessagesService_CreateMessage_ValidationError(t *testing.T) {
 		Text: "",
 	}
 
-	service := NewMessagesService(&mockMessagesRepository{}, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+	service := NewMessagesService(&mockMessagesRepository{}, &mockEventBroadcaster{})
 
 	_, err := service.CreateMessage(context.Background(), invalidMsg)
 
@@ -145,7 +139,7 @@ func TestMessagesService_CreateMessage_LockedBoard(t *testing.T) {
 
 	msg := domain.NewMessage("1", "test message", "author-1", timeNow(), timeNow(), nil, "section-1")
 
-	service := NewMessagesService(mockRepo, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
 
 	_, err := service.CreateMessage(context.Background(), msg)
 
@@ -182,7 +176,7 @@ func TestMessagesService_PatchMessage(t *testing.T) {
 	)
 	mockRepo.messages["1"] = updated
 
-	service := NewMessagesService(mockRepo, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
 
 	result, err := service.PatchMessage(context.Background(), "1", patch)
 
@@ -196,7 +190,7 @@ func TestMessagesService_PatchMessage_MoveAcrossBoardsRejected(t *testing.T) {
 	mockRepo.boardBySection = map[string]string{"s1": "board-1", "s2": "board-2"}
 	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
 
-	service := NewMessagesService(mockRepo, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
 
 	patch := domain.MessagePatch{SectionID: nullableString("s2")}
 
@@ -211,7 +205,7 @@ func TestMessagesService_PatchMessage_LockedBoard(t *testing.T) {
 	mockRepo.lockedSections["s1"] = true
 	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
 
-	service := NewMessagesService(mockRepo, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
 
 	patch := domain.MessagePatch{Text: nullableString("updated text")}
 
@@ -225,7 +219,7 @@ func TestMessagesService_DeleteMessage(t *testing.T) {
 	mockRepo := newMockMessagesRepository()
 	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
 
-	service := NewMessagesService(mockRepo, &mockMessageEventPublisher{}, &mockEventBroadcaster{})
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
 
 	err := service.DeleteMessage(context.Background(), "1")
 

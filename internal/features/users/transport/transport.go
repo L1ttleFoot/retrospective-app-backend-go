@@ -4,6 +4,7 @@ import (
 	"context"
 	"golang-clean-server/internal/core/domain"
 	core_service_tokens "golang-clean-server/internal/core/service/tokens"
+	core_middleware "golang-clean-server/internal/core/transport/middleware"
 	core_server "golang-clean-server/internal/core/transport/server"
 	"net/http"
 )
@@ -15,7 +16,6 @@ type UsersHandler struct {
 
 type UsersService interface {
 	CreateUser(ctx context.Context, user domain.User) (domain.User, error)
-	GetUser(ctx context.Context, userId string) (domain.User, error)
 	PatchUser(ctx context.Context, id string, user domain.UserPatch) (domain.User, error)
 	DeleteUser(ctx context.Context, userId string) error
 	LoginUser(ctx context.Context, user domain.User) (domain.User, error)
@@ -38,11 +38,6 @@ func (h *UsersHandler) Routes() []core_server.Route {
 			Handler: h.CreateUser,
 		},
 		/* {
-			Method:  http.MethodGet,
-			Path:    "/users/{id}",
-			Handler: h.GetUser,
-		}, */
-		/* {
 			Method:  http.MethodDelete,
 			Path:    "/users/{id}",
 			Handler: h.DeleteUser,
@@ -52,11 +47,12 @@ func (h *UsersHandler) Routes() []core_server.Route {
 			Path:    "/auth/login",
 			Handler: h.LoginUser,
 		},
-		/* {
-			Method:  http.MethodPatch,
-			Path:    "/users/{id}",
-			Handler: h.PatchUser,
-		}, */
+		{
+			Method:     http.MethodPatch,
+			Path:       "/users",
+			Handler:    h.PatchUser,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+		},
 		{
 			Method:  http.MethodGet,
 			Path:    "/auth/refresh",
