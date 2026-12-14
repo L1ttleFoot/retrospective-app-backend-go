@@ -300,6 +300,37 @@ func TestBoardsHandler_LockBoard_Forbidden(t *testing.T) {
 	mockService.AssertExpectations(t)
 }
 
+func TestBoardsHandler_GetBoardsByOwnerId_Error(t *testing.T) {
+	mockService := newMockBoardsService()
+	mockTokenManager := newMockTokenManager()
+
+	handler := NewBoardsHandler(mockService, mockTokenManager)
+
+	mockService.On("GetBoardsByOwnerId", mock.Anything, "owner-1").Return(nil, core_errors.ErrInternal)
+
+	req, err := http.NewRequest(http.MethodGet, "/boards", nil)
+	require.NoError(t, err)
+
+	testLogger := &core_logger.Logger{
+		Logger: zap.NewNop(),
+	}
+
+	ctx := core_logger.ToContext(req.Context(), testLogger)
+	ctx = core_service_tokens.WithClaims(ctx, &core_service_tokens.TokenClaims{UserID: "owner-1"})
+	req = req.WithContext(ctx)
+
+	rr := httptest.NewRecorder()
+
+	handler.GetBoardsByOwnerId(rr, req)
+
+	require.Equal(t, http.StatusInternalServerError, rr.Code)
+
+	var body map[string]string
+	require.NoError(t, json.Unmarshal(rr.Body.Bytes(), &body), "ответ должен содержать ровно одно JSON-тело")
+
+	mockService.AssertExpectations(t)
+}
+
 func TestBoardsHandler_UnlockBoard(t *testing.T) {
 	mockService := newMockBoardsService()
 	mockTokenManager := newMockTokenManager()

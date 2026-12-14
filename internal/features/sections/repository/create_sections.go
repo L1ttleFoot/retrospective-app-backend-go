@@ -15,6 +15,12 @@ func (r *SectionsRepository) CreateSections(ctx context.Context, sections []doma
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("create sections tx: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
 	batch := &pgx.Batch{}
 
 	query := `
@@ -27,8 +33,7 @@ func (r *SectionsRepository) CreateSections(ctx context.Context, sections []doma
 		batch.Queue(query, s.Title, s.Color, s.BoardID)
 	}
 
-	br := r.pool.SendBatch(ctx, batch)
-	defer br.Close()
+	br := tx.SendBatch(ctx, batch)
 
 	domainSections := make([]domain.Section, 0, len(sections))
 
@@ -38,10 +43,19 @@ func (r *SectionsRepository) CreateSections(ctx context.Context, sections []doma
 
 		err := br.QueryRow().Scan(&s.ID, &s.CreatedAt)
 		if err != nil {
+			br.Close()
 			return nil, core_errors.FromPG(fmt.Errorf("scan section at index %d: %w", i, err))
 		}
 
-		domainSections = append(domainSections, domain.NewSection(s.ID, v.Title, v.Color, v.BoardID, s.CreatedAt))
+		domainSections = append(domainSections, domain.NewSection(s.ID, v.Title, v.Color, s.BoardID, s.CreatedAt))
+	}
+
+	if err := br.Close(); err != nil {
+		return nil, fmt.Errorf("close sections batch: %w", err)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("commit sections tx: %w", err)
 	}
 
 	return domainSections, nil
