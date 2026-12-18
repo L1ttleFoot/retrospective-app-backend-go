@@ -20,6 +20,7 @@ type LoginUserResponse struct {
 	DisplayName string   `json:"displayName"`
 	AccessToken string   `json:"token"`
 	Roles       []string `json:"roles"`
+	IsGuest     bool     `json:"isGuest"`
 }
 
 func (h *UsersHandler) LoginUser(w http.ResponseWriter, r *http.Request) {
@@ -62,6 +63,7 @@ func (h *UsersHandler) LoginUser(w http.ResponseWriter, r *http.Request) {
 		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
 		AccessToken: userDomain.AccessToken,
+		IsGuest:     userDomain.IsGuest,
 	}
 
 	responseHandler.JsonResponse(response, http.StatusOK)

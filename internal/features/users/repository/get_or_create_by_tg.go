@@ -56,6 +56,7 @@ func (r *UsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int6
 		"",
 		"",
 		roles,
+		false,
 	)
 	userDomain.TelegramID = &telegramID
 

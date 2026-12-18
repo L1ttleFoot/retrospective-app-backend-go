@@ -20,7 +20,11 @@ func (s *UsersService) RefreshTokens(ctx context.Context, refreshToken string) (
 		return domain.User{}, fmt.Errorf("refresh tokens: %w", err)
 	}
 
-	accessClaims := core_service_tokens.TokenClaims{UserID: claims.UserID, Roles: domainUser.Roles}
+	accessClaims := core_service_tokens.TokenClaims{
+		UserID:  claims.UserID,
+		Roles:   domainUser.Roles,
+		IsGuest: domainUser.IsGuest,
+	}
 
 	newAccessToken, err := s.tokenManager.Generate(accessClaims, core_service_tokens.TypeAccess, 15*time.Minute)
 	if err != nil {
@@ -42,6 +46,7 @@ func (s *UsersService) RefreshTokens(ctx context.Context, refreshToken string) (
 		newAccessToken,
 		newRefreshToken,
 		domainUser.Roles,
+		domainUser.IsGuest,
 	)
 
 	return domainUser, nil

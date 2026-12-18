@@ -45,6 +45,7 @@ func (h *UsersHandler) TelegramLoginUser(w http.ResponseWriter, r *http.Request)
 		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
 		AccessToken: userDomain.AccessToken,
+		IsGuest:     userDomain.IsGuest,
 	}
 
 	responseHandler.JsonResponse(response, http.StatusOK)

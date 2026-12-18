@@ -22,8 +22,9 @@ func (s *UsersService) LoginWithTelegram(ctx context.Context, idToken string) (d
 	}
 
 	accessClaims := core_service_tokens.TokenClaims{
-		UserID: domainUser.ID,
-		Roles:  domainUser.Roles,
+		UserID:  domainUser.ID,
+		Roles:   domainUser.Roles,
+		IsGuest: domainUser.IsGuest,
 	}
 
 	accessToken, err := s.tokenManager.Generate(accessClaims, core_service_tokens.TypeAccess, 15*time.Minute)
@@ -46,6 +47,7 @@ func (s *UsersService) LoginWithTelegram(ctx context.Context, idToken string) (d
 		accessToken,
 		refreshToken,
 		domainUser.Roles,
+		domainUser.IsGuest,
 	)
 
 	u.TelegramID = domainUser.TelegramID

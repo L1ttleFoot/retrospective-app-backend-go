@@ -36,6 +36,7 @@ func (r *UsersRepository) PatchUser(ctx context.Context, user domain.User) (doma
 		"",
 		"",
 		nil,
+		false,
 	)
 
 	return userDomain, nil

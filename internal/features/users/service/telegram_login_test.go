@@ -28,6 +28,12 @@ type fakeUsersRepository struct {
 	user             domain.User
 	err              error
 	getOrCreateCalls int
+	guestUser        domain.User
+	guestErr         error
+	guestCalls       int
+	guestDisplayName string
+	getUser          domain.User
+	getUserErr       error
 }
 
 func (f *fakeUsersRepository) CreateUser(ctx context.Context, user domain.User) (domain.User, error) {
@@ -35,7 +41,7 @@ func (f *fakeUsersRepository) CreateUser(ctx context.Context, user domain.User) 
 }
 
 func (f *fakeUsersRepository) GetUser(ctx context.Context, userId string) (domain.User, error) {
-	return domain.User{}, nil
+	return f.getUser, f.getUserErr
 }
 
 func (f *fakeUsersRepository) DeleteUser(ctx context.Context, userId string) error {
@@ -55,19 +61,35 @@ func (f *fakeUsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId 
 	return f.user, f.err
 }
 
+func (f *fakeUsersRepository) GuestAuth(ctx context.Context, displayName string) (domain.User, error) {
+	f.guestCalls++
+	f.guestDisplayName = displayName
+	return f.guestUser, f.guestErr
+}
+
 type fakeHasher struct{}
 
 func (fakeHasher) Hash(password string) (string, error) { return password, nil }
 func (fakeHasher) Compare(hash, password string) error  { return nil }
 
-type fakeTokenManager struct{}
+type fakeGeneratedToken struct {
+	claims    core_service_tokens.TokenClaims
+	tokenType core_service_tokens.TokenType
+	ttl       time.Duration
+}
 
-func (fakeTokenManager) Generate(claims core_service_tokens.TokenClaims, tokenType core_service_tokens.TokenType, ttl time.Duration) (string, error) {
+type fakeTokenManager struct {
+	parseUserID string
+	generated   []fakeGeneratedToken
+}
+
+func (f *fakeTokenManager) Generate(claims core_service_tokens.TokenClaims, tokenType core_service_tokens.TokenType, ttl time.Duration) (string, error) {
+	f.generated = append(f.generated, fakeGeneratedToken{claims: claims, tokenType: tokenType, ttl: ttl})
 	return "generated-" + string(tokenType), nil
 }
 
-func (fakeTokenManager) Parse(token string, tokenType core_service_tokens.TokenType) (*core_service_tokens.TokenClaims, error) {
-	return nil, nil
+func (f *fakeTokenManager) Parse(token string, tokenType core_service_tokens.TokenType) (*core_service_tokens.TokenClaims, error) {
+	return &core_service_tokens.TokenClaims{UserID: f.parseUserID}, nil
 }
 
 func TestLoginWithTelegram_Success(t *testing.T) {
@@ -81,7 +103,7 @@ func TestLoginWithTelegram_Success(t *testing.T) {
 		user: domain.User{ID: "user-1", Username: "ivan", TelegramID: &tgID, Roles: []string{"user"}},
 	}
 
-	service := NewUsersService(repository, fakeHasher{}, fakeTokenManager{}, verifier)
+	service := NewUsersService(repository, fakeHasher{}, &fakeTokenManager{}, verifier)
 
 	user, err := service.LoginWithTelegram(context.Background(), "id-token")
 	require.NoError(t, err)
@@ -92,6 +114,7 @@ func TestLoginWithTelegram_Success(t *testing.T) {
 	require.Equal(t, "generated-ref", user.RefreshToken)
 	require.Equal(t, &tgID, user.TelegramID)
 	require.Equal(t, []string{"user"}, user.Roles)
+	require.False(t, user.IsGuest)
 }
 
 func TestLoginWithTelegram_VerifierError(t *testing.T) {
@@ -99,7 +122,7 @@ func TestLoginWithTelegram_VerifierError(t *testing.T) {
 
 	repository := &fakeUsersRepository{}
 
-	service := NewUsersService(repository, fakeHasher{}, fakeTokenManager{}, verifier)
+	service := NewUsersService(repository, fakeHasher{}, &fakeTokenManager{}, verifier)
 
 	_, err := service.LoginWithTelegram(context.Background(), "id-token")
 	require.ErrorIs(t, err, core_errors.ErrUnauthorized)

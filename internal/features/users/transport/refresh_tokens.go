@@ -13,6 +13,7 @@ type RefreshTokensResponse struct {
 	DisplayName string   `json:"displayName"`
 	Roles       []string `json:"roles"`
 	AccessToken string   `json:"token"`
+	IsGuest     bool     `json:"isGuest"`
 }
 
 func (h *UsersHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
@@ -51,6 +52,7 @@ func (h *UsersHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
 		AccessToken: userDomain.AccessToken,
+		IsGuest:     userDomain.IsGuest,
 	}
 
 	responseHandler.JsonResponse(response, http.StatusOK)

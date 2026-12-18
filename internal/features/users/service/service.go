@@ -25,6 +25,7 @@ type UsersRepository interface {
 	GetUserByUsername(ctx context.Context, username string) (domain.User, error)
 	PatchUser(ctx context.Context, patch domain.User) (domain.User, error)
 	GetOrCreateByTelegramID(ctx context.Context, tgId int64, firstName string) (domain.User, error)
+	GuestAuth(ctx context.Context, displayName string) (domain.User, error)
 }
 
 func NewUsersService(

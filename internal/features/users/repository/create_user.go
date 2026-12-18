@@ -17,7 +17,7 @@ func (r *UsersRepository) CreateUser(ctx context.Context, user domain.User) (dom
 	WITH new_user AS (
 		INSERT INTO users (username, password)
 		VALUES ($1, $2)
-		RETURNING id
+		RETURNING id, is_guest
 	),
 	_ AS (
 		INSERT INTO user_roles (user_id, role_id)
@@ -32,7 +32,7 @@ func (r *UsersRepository) CreateUser(ctx context.Context, user domain.User) (dom
 
 	var userModel UserModel
 
-	if err := row.Scan(&userModel.ID); err != nil {
+	if err := row.Scan(&userModel.ID, &userModel.IsGuest); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("user scan error: %w", err))
 	}
 
@@ -44,6 +44,7 @@ func (r *UsersRepository) CreateUser(ctx context.Context, user domain.User) (dom
 		"",
 		"",
 		[]string{"USER"},
+		user.IsGuest,
 	)
 
 	return userDomain, nil
