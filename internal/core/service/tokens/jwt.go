@@ -14,8 +14,9 @@ type Tokens struct {
 }
 
 type JwtClaims struct {
-	UserID string   `json:"user_id"`
-	Roles  []string `json:"roles,omitempty"`
+	UserID  string   `json:"user_id"`
+	Roles   []string `json:"roles,omitempty"`
+	IsGuest bool     `json:"is_guest,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -26,8 +27,9 @@ func NewTokenManager(config Config) *Tokens {
 func (t *Tokens) Generate(claims TokenClaims, tokenType TokenType, ttl time.Duration) (string, error) {
 
 	jwtClaims := JwtClaims{
-		UserID: claims.UserID,
-		Roles:  claims.Roles,
+		UserID:  claims.UserID,
+		Roles:   claims.Roles,
+		IsGuest: claims.IsGuest,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(ttl)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -76,5 +78,5 @@ func (t *Tokens) Parse(tokenString string, tokenType TokenType) (*TokenClaims, e
 		return nil, errors.New("invalid token")
 	}
 
-	return &TokenClaims{UserID: claims.UserID, Roles: claims.Roles}, nil
+	return &TokenClaims{UserID: claims.UserID, Roles: claims.Roles, IsGuest: claims.IsGuest}, nil
 }

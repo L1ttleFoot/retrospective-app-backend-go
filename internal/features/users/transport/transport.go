@@ -21,6 +21,7 @@ type UsersService interface {
 	LoginUser(ctx context.Context, user domain.User) (domain.User, error)
 	RefreshTokens(ctx context.Context, refreshToken string) (domain.User, error)
 	LoginWithTelegram(ctx context.Context, idToken string) (domain.User, error)
+	LoginGuest(ctx context.Context, displayName string) (domain.User, error)
 }
 
 func NewUsersHandler(
@@ -48,10 +49,13 @@ func (h *UsersHandler) Routes() []core_server.Route {
 			Handler: h.LoginUser,
 		},
 		{
-			Method:     http.MethodPatch,
-			Path:       "/users",
-			Handler:    h.PatchUser,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Method:  http.MethodPatch,
+			Path:    "/users",
+			Handler: h.PatchUser,
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 		{
 			Method:  http.MethodGet,
@@ -67,6 +71,11 @@ func (h *UsersHandler) Routes() []core_server.Route {
 			Method:  http.MethodPost,
 			Path:    "/auth/telegram",
 			Handler: h.TelegramLoginUser,
+		},
+		{
+			Method:  http.MethodPost,
+			Path:    "/auth/guest",
+			Handler: h.LoginGuest,
 		},
 	}
 }

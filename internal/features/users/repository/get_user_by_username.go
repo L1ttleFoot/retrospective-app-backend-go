@@ -14,7 +14,7 @@ func (r *UsersRepository) GetUserByUsername(ctx context.Context, username string
 	defer cancel()
 
 	query := `
-		SELECT u.id, u.display_name, u.password,
+		SELECT u.id, u.display_name, u.password, u.is_guest,
 			COALESCE(array_agg(r.role ORDER BY r.role) FILTER (WHERE r.role IS NOT NULL), '{}') AS roles
 		FROM users u
 		LEFT JOIN user_roles ur ON ur.user_id = u.id
@@ -28,7 +28,7 @@ func (r *UsersRepository) GetUserByUsername(ctx context.Context, username string
 	var userModel UserModel
 	var roles []string
 
-	if err := row.Scan(&userModel.ID, &userModel.DisplayName, &userModel.Password, &roles); err != nil {
+	if err := row.Scan(&userModel.ID, &userModel.DisplayName, &userModel.Password, &userModel.IsGuest, &roles); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("scan error: %w", err))
 	}
 
@@ -40,6 +40,7 @@ func (r *UsersRepository) GetUserByUsername(ctx context.Context, username string
 		"",
 		"",
 		roles,
+		userModel.IsGuest,
 	)
 
 	return userDomain, nil

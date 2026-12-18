@@ -35,8 +35,9 @@ func (s *UsersService) LoginUser(ctx context.Context, user domain.User) (domain.
 	}
 
 	accessClaims := core_service_tokens.TokenClaims{
-		UserID: domainUser.ID,
-		Roles:  domainUser.Roles,
+		UserID:  domainUser.ID,
+		Roles:   domainUser.Roles,
+		IsGuest: domainUser.IsGuest,
 	}
 
 	accessToken, err := s.tokenManager.Generate(accessClaims, core_service_tokens.TypeAccess, 15*time.Minute)
@@ -51,7 +52,7 @@ func (s *UsersService) LoginUser(ctx context.Context, user domain.User) (domain.
 		return domain.User{}, fmt.Errorf("generate token: %w", err)
 	}
 
-	domainUser = domain.NewUser(
+	u := domain.NewUser(
 		domainUser.ID,
 		domainUser.Username,
 		domainUser.DisplayName,
@@ -59,7 +60,8 @@ func (s *UsersService) LoginUser(ctx context.Context, user domain.User) (domain.
 		accessToken,
 		refreshToken,
 		domainUser.Roles,
+		domainUser.IsGuest,
 	)
 
-	return domainUser, nil
+	return u, nil
 }

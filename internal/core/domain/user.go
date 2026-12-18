@@ -15,6 +15,7 @@ type User struct {
 	AccessToken  string
 	RefreshToken string
 	Roles        []string
+	IsGuest      bool
 	CreatedAt    time.Time
 }
 
@@ -33,6 +34,7 @@ func NewUser(
 	accessToken string,
 	refreshToken string,
 	roles []string,
+	isGuest bool,
 ) User {
 	return User{
 		ID:           id,
@@ -42,6 +44,7 @@ func NewUser(
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 		Roles:        roles,
+		IsGuest:      isGuest,
 	}
 }
 

@@ -7,6 +7,7 @@ type UserModel struct {
 	Username    string
 	DisplayName string
 	Password    string
+	IsGuest     bool
 }
 
 func (m UserModel) userModelToDomain() domain.User {
@@ -18,5 +19,6 @@ func (m UserModel) userModelToDomain() domain.User {
 		"",
 		"",
 		nil,
+		m.IsGuest,
 	)
 }

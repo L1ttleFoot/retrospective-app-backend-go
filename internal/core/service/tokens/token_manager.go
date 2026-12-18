@@ -19,8 +19,9 @@ const (
 const RefreshTokenTTL = 15 * 24 * time.Hour
 
 type TokenClaims struct {
-	UserID string
-	Roles  []string
+	UserID  string
+	Roles   []string
+	IsGuest bool
 }
 
 type TokenManager interface {
