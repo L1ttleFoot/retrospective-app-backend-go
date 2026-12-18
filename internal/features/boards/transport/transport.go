@@ -42,7 +42,10 @@ func (h *BoardsHandler) Router() []core_server.Route {
 			Method:  http.MethodPost,
 			Path:    "/boards",
 			Handler: h.CreateBoard,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 		{
 			Method:     http.MethodGet,
@@ -54,7 +57,10 @@ func (h *BoardsHandler) Router() []core_server.Route {
 			Method:  http.MethodDelete,
 			Path:    "/boards/{id}",
 			Handler: h.DeleteBoard,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 		{
 			Method:  http.MethodGet,
@@ -65,19 +71,28 @@ func (h *BoardsHandler) Router() []core_server.Route {
 			Method:  http.MethodPost,
 			Path:    "/boards/{id}/lock",
 			Handler: h.LockBoard,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 		{
 			Method:  http.MethodPost,
 			Path:    "/boards/{id}/unlock",
 			Handler: h.UnlockBoard,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 		{
 			Method:  http.MethodPut,
 			Path:    "/boards/{id}/structure",
 			Handler: h.EditBoard,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 	}
 }

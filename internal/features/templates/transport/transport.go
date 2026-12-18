@@ -39,16 +39,22 @@ func (h *TemplatesHandler) Router() []core_server.Route {
 			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
-			Method:     http.MethodPost,
-			Path:       "/templates",
-			Handler:    h.CreateTemplate,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Method:  http.MethodPost,
+			Path:    "/templates",
+			Handler: h.CreateTemplate,
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 		{
-			Method:     http.MethodDelete,
-			Path:       "/templates/{id}",
-			Handler:    h.DeleteTemplate,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Method:  http.MethodDelete,
+			Path:    "/templates/{id}",
+			Handler: h.DeleteTemplate,
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 	}
 }
