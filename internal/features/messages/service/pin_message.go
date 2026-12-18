@@ -20,6 +20,8 @@ func (s *MessagesService) PinMessage(ctx context.Context, messageId, userId stri
 		return fmt.Errorf("pin message :%w", err)
 	}
 
+	s.publishMessageEvent(ctx, "message.created", messageEvent{SectionID: message.SectionID})
+
 	return nil
 }
 
@@ -37,6 +39,8 @@ func (s *MessagesService) UnpinMessage(ctx context.Context, messageId, userId st
 	if err := s.messagesRepository.UnpinMessage(ctx, messageId); err != nil {
 		return fmt.Errorf("unpin message :%w", err)
 	}
+
+	s.publishMessageEvent(ctx, "message.created", messageEvent{SectionID: message.SectionID})
 
 	return nil
 }

@@ -23,6 +23,7 @@ type BoardsService interface {
 	GetSections(ctx context.Context, boardId string) ([]domain.Section, error)
 	LockBoard(ctx context.Context, boardId string, userId string) error
 	UnlockBoard(ctx context.Context, boardId string, userId string) error
+	EditBoard(ctx context.Context, boardId string, userId string, title string, sections []domain.Section) (domain.Board, []domain.Section, error)
 }
 
 func NewBoardsHandler(
@@ -38,9 +39,9 @@ func NewBoardsHandler(
 func (h *BoardsHandler) Router() []core_server.Route {
 	return []core_server.Route{
 		{
-			Method:     http.MethodPost,
-			Path:       "/boards",
-			Handler:    h.CreateBoard,
+			Method:  http.MethodPost,
+			Path:    "/boards",
+			Handler: h.CreateBoard,
 			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
@@ -50,9 +51,9 @@ func (h *BoardsHandler) Router() []core_server.Route {
 			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
-			Method:     http.MethodDelete,
-			Path:       "/boards/{id}",
-			Handler:    h.DeleteBoard,
+			Method:  http.MethodDelete,
+			Path:    "/boards/{id}",
+			Handler: h.DeleteBoard,
 			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
@@ -61,15 +62,21 @@ func (h *BoardsHandler) Router() []core_server.Route {
 			Handler: h.GetBoard,
 		},
 		{
-			Method:     http.MethodPost,
-			Path:       "/boards/{id}/lock",
-			Handler:    h.LockBoard,
+			Method:  http.MethodPost,
+			Path:    "/boards/{id}/lock",
+			Handler: h.LockBoard,
 			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 		{
-			Method:     http.MethodPost,
-			Path:       "/boards/{id}/unlock",
-			Handler:    h.UnlockBoard,
+			Method:  http.MethodPost,
+			Path:    "/boards/{id}/unlock",
+			Handler: h.UnlockBoard,
+			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+		},
+		{
+			Method:  http.MethodPut,
+			Path:    "/boards/{id}/structure",
+			Handler: h.EditBoard,
 			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
 	}

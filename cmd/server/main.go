@@ -83,7 +83,7 @@ func main() {
 	tgVerifier := core_telegram.NewIDTokenVerifier(tgConfig.ClientID)
 
 	usersTransport := core_init_features.InitUsers(pool, hasher, tokenManager, tgVerifier)
-	boardsTransport := core_init_features.InitBoards(pool, cache, tokenManager)
+	boardsTransport := core_init_features.InitBoards(pool, cache, tokenManager, eventBroker)
 	sectionsTransport := core_init_features.InitSections(pool, tokenManager)
 	messagesTransport := core_init_features.InitMessages(pool, tokenManager, eventBroker)
 	templatesTransport := core_init_features.InitTemplates(pool, tokenManager)

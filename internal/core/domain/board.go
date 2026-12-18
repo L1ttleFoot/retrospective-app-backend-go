@@ -3,6 +3,7 @@ package domain
 import (
 	"fmt"
 	core_errors "golang-clean-server/internal/core/errors"
+	"strings"
 	"time"
 )
 
@@ -30,9 +31,27 @@ func NewBoard(
 
 func (b *Board) ValidateBoard() error {
 
-	if b.Title == "" {
+	if err := validateBoard(b.Title); err != nil {
 		return fmt.Errorf("%w: board title cannot be empty", core_errors.ErrInvalidArgument)
 	}
 
+	return nil
+}
+
+func (b *Board) Rename(title string) error {
+
+	if err := validateBoard(title); err != nil {
+		return fmt.Errorf("%w: board title cannot be empty", core_errors.ErrInvalidArgument)
+	}
+
+	b.Title = title
+
+	return nil
+}
+
+func validateBoard(title string) error {
+	if strings.TrimSpace(title) == "" {
+		return fmt.Errorf("%w: board title cannot be empty", core_errors.ErrInvalidArgument)
+	}
 	return nil
 }
