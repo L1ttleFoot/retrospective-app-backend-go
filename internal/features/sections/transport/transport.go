@@ -34,10 +34,13 @@ func NewSectionsHandler(
 func (h *SectionsHandler) Routes() []core_server.Route {
 	return []core_server.Route{
 		{
-			Method:     http.MethodPost,
-			Path:       "/sections",
-			Handler:    h.CreateSections,
-			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
+			Method:  http.MethodPost,
+			Path:    "/sections",
+			Handler: h.CreateSections,
+			Middleware: []core_middleware.Middleware{
+				core_middleware.Auth(h.tokenManager, false),
+				core_middleware.RequireNonGuest(),
+			},
 		},
 		{
 			Method:     http.MethodGet,
