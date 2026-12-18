@@ -1,4 +1,4 @@
-package boards_repository
+package sections_repository
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-func (r *BoardsRepository) GetSectionsByBoardId(ctx context.Context, boardId string) ([]domain.Section, error) {
+func (r *SectionsRepository) GetSectionsByBoardId(ctx context.Context, boardId string) ([]domain.Section, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()

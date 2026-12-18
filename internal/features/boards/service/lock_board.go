@@ -21,6 +21,8 @@ func (s *BoardsService) LockBoard(ctx context.Context, boardId string, userId st
 		return fmt.Errorf("lock board: %w", err)
 	}
 
+	s.publishBoardEvent(boardId, "board.updated")
+
 	return nil
 }
 
@@ -38,6 +40,8 @@ func (s *BoardsService) UnlockBoard(ctx context.Context, boardId string, userId 
 	if err := s.boardsRepository.UnlockBoard(ctx, boardId); err != nil {
 		return fmt.Errorf("unlock board: %w", err)
 	}
+
+	s.publishBoardEvent(boardId, "board.updated")
 
 	return nil
 }

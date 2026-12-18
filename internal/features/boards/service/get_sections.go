@@ -8,7 +8,7 @@ import (
 
 func (s *BoardsService) GetSections(ctx context.Context, boardId string) ([]domain.Section, error) {
 
-	sections, err := s.boardsRepository.GetSectionsByBoardId(ctx, boardId)
+	sections, err := s.sectionsRepository.GetSectionsByBoardId(ctx, boardId)
 	if err != nil {
 		return []domain.Section{}, fmt.Errorf("get sections: %w", err)
 	}

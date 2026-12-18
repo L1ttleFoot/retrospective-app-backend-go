@@ -105,6 +105,23 @@ func (s *mockBoardsService) UnlockBoard(ctx context.Context, boardId string, use
 	return args.Error(0)
 }
 
+func (s *mockBoardsService) EditBoard(ctx context.Context, boardId string, userId string, title string, sections []domain.Section) (domain.Board, []domain.Section, error) {
+
+	args := s.Called(ctx, boardId, userId, title, sections)
+
+	var board domain.Board
+	if args.Get(0) != nil {
+		board = args.Get(0).(domain.Board)
+	}
+
+	var resSections []domain.Section
+	if args.Get(1) != nil {
+		resSections = args.Get(1).([]domain.Section)
+	}
+
+	return board, resSections, args.Error(2)
+}
+
 type mockTokenManager struct {
 	mock.Mock
 }
@@ -358,6 +375,175 @@ func TestBoardsHandler_UnlockBoard(t *testing.T) {
 	handler.UnlockBoard(rr, req)
 
 	require.Equal(t, http.StatusOK, rr.Code)
+
+	mockService.AssertExpectations(t)
+}
+
+func newEditBoardRequest(t *testing.T, body string, boardID string, userID string) *http.Request {
+	req, err := http.NewRequest(http.MethodPut, "/boards/"+boardID+"/structure", bytes.NewBufferString(body))
+	require.NoError(t, err)
+	req.SetPathValue("id", boardID)
+
+	testLogger := &core_logger.Logger{Logger: zap.NewNop()}
+	ctx := core_logger.ToContext(req.Context(), testLogger)
+	ctx = core_service_tokens.WithClaims(ctx, &core_service_tokens.TokenClaims{UserID: userID})
+
+	return req.WithContext(ctx)
+}
+
+func TestBoardsHandler_EditBoard(t *testing.T) {
+	mockService := newMockBoardsService()
+	mockTokenManager := newMockTokenManager()
+	handler := NewBoardsHandler(mockService, mockTokenManager)
+
+	boardID := "11111111-1111-1111-1111-111111111111"
+	sectionID := "22222222-2222-2222-2222-222222222222"
+
+	expectedBoard := domain.Board{ID: boardID, Title: "Новое имя", OwnerID: "owner-1"}
+	expectedSections := []domain.Section{
+		{ID: sectionID, Title: "Плюсы", Color: "#52b788", BoardID: boardID},
+		{ID: "new-1", Title: "Новая", Color: "#888888", BoardID: boardID},
+	}
+
+	mockService.On("EditBoard", mock.Anything, boardID, "owner-1", "Новое имя", mock.MatchedBy(func(sections []domain.Section) bool {
+		return len(sections) == 2 &&
+			sections[0].ID == sectionID &&
+			sections[0].Title == "Плюсы" &&
+			sections[1].ID == "" &&
+			sections[1].Title == "Новая" &&
+			sections[1].Color == "#888888"
+	})).Return(expectedBoard, expectedSections, nil)
+
+	body := `{"title":"Новое имя","sections":[{"id":"` + sectionID + `","title":"Плюсы","color":"#52b788"},{"title":"Новая","color":"#888888"}]}`
+	req := newEditBoardRequest(t, body, boardID, "owner-1")
+
+	rr := httptest.NewRecorder()
+	handler.EditBoard(rr, req)
+
+	require.Equal(t, http.StatusOK, rr.Code)
+
+	var actual GetBoardResponse
+	require.NoError(t, json.Unmarshal(rr.Body.Bytes(), &actual))
+	require.Equal(t, boardID, actual.ID)
+	require.Equal(t, "Новое имя", actual.Title)
+	require.Equal(t, "owner-1", actual.OwnerID)
+	require.Len(t, actual.Sections, 2)
+	require.Equal(t, "new-1", actual.Sections[1].ID)
+
+	mockService.AssertExpectations(t)
+}
+
+func TestBoardsHandler_EditBoard_InvalidBody(t *testing.T) {
+	boardID := "11111111-1111-1111-1111-111111111111"
+	sectionID := "22222222-2222-2222-2222-222222222222"
+
+	cases := []struct {
+		name string
+		body string
+	}{
+		{name: "нет title доски", body: `{"sections":[]}`},
+		{name: "пустой title секции", body: `{"title":"доска","sections":[{"title":"","color":"#fff"}]}`},
+		{name: "нет color секции", body: `{"title":"доска","sections":[{"title":"секция"}]}`},
+		{name: "пустой title доски", body: `{"title":"","sections":[{"id":"` + sectionID + `","title":"секция","color":"#fff"}]}`},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			mockService := newMockBoardsService()
+			handler := NewBoardsHandler(mockService, newMockTokenManager())
+
+			req := newEditBoardRequest(t, tc.body, boardID, "owner-1")
+
+			rr := httptest.NewRecorder()
+			handler.EditBoard(rr, req)
+
+			require.Equal(t, http.StatusBadRequest, rr.Code)
+			mockService.AssertNotCalled(t, "EditBoard")
+		})
+	}
+}
+
+func TestBoardsHandler_EditBoard_EmptySections(t *testing.T) {
+	mockService := newMockBoardsService()
+	handler := NewBoardsHandler(mockService, newMockTokenManager())
+
+	boardID := "11111111-1111-1111-1111-111111111111"
+	expectedBoard := domain.Board{ID: boardID, Title: "Новое имя", OwnerID: "owner-1"}
+
+	mockService.On("EditBoard", mock.Anything, boardID, "owner-1", "Новое имя", mock.MatchedBy(func(sections []domain.Section) bool {
+		return len(sections) == 0
+	})).Return(expectedBoard, []domain.Section{}, nil)
+
+	req := newEditBoardRequest(t, `{"title":"Новое имя","sections":[]}`, boardID, "owner-1")
+
+	rr := httptest.NewRecorder()
+	handler.EditBoard(rr, req)
+
+	require.Equal(t, http.StatusOK, rr.Code)
+
+	var actual GetBoardResponse
+	require.NoError(t, json.Unmarshal(rr.Body.Bytes(), &actual))
+	require.Len(t, actual.Sections, 0)
+
+	mockService.AssertExpectations(t)
+}
+
+func TestBoardsHandler_EditBoard_Forbidden(t *testing.T) {
+	mockService := newMockBoardsService()
+	handler := NewBoardsHandler(mockService, newMockTokenManager())
+
+	boardID := "11111111-1111-1111-1111-111111111111"
+
+	mockService.On("EditBoard", mock.Anything, boardID, "intruder", "Новое имя", mock.MatchedBy(func(sections []domain.Section) bool {
+		return len(sections) == 0
+	})).Return(domain.Board{}, nil, core_errors.ErrForbidden)
+
+	req := newEditBoardRequest(t, `{"title":"Новое имя","sections":[]}`, boardID, "intruder")
+
+	rr := httptest.NewRecorder()
+	handler.EditBoard(rr, req)
+
+	require.Equal(t, http.StatusForbidden, rr.Code)
+
+	mockService.AssertExpectations(t)
+}
+
+func TestBoardsHandler_EditBoard_NotFound(t *testing.T) {
+	mockService := newMockBoardsService()
+	handler := NewBoardsHandler(mockService, newMockTokenManager())
+
+	boardID := "11111111-1111-1111-1111-111111111111"
+
+	mockService.On("EditBoard", mock.Anything, boardID, "owner-1", "Новое имя", mock.MatchedBy(func(sections []domain.Section) bool {
+		return len(sections) == 0
+	})).Return(domain.Board{}, nil, core_errors.ErrNotFound)
+
+	req := newEditBoardRequest(t, `{"title":"Новое имя","sections":[]}`, boardID, "owner-1")
+
+	rr := httptest.NewRecorder()
+	handler.EditBoard(rr, req)
+
+	require.Equal(t, http.StatusNotFound, rr.Code)
+
+	mockService.AssertExpectations(t)
+}
+
+func TestBoardsHandler_EditBoard_Conflict(t *testing.T) {
+	mockService := newMockBoardsService()
+	handler := NewBoardsHandler(mockService, newMockTokenManager())
+
+	boardID := "11111111-1111-1111-1111-111111111111"
+
+	mockService.On("EditBoard", mock.Anything, boardID, "owner-1", "Новое имя", mock.MatchedBy(func(sections []domain.Section) bool {
+		return len(sections) == 0
+	})).Return(domain.Board{}, nil, core_errors.ErrConflict)
+
+	req := newEditBoardRequest(t, `{"title":"Новое имя","sections":[]}`, boardID, "owner-1")
+
+	rr := httptest.NewRecorder()
+	handler.EditBoard(rr, req)
+
+	require.Equal(t, http.StatusConflict, rr.Code)
 
 	mockService.AssertExpectations(t)
 }
