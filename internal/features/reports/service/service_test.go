@@ -30,7 +30,7 @@ func (f *fakeReportsRepo) GetTopMessages(ctx context.Context, boardId string) ([
 	return f.topMessages, nil
 }
 
-func TestGetReport_ForbiddenForNonOwner(t *testing.T) {
+func TestReportsService_GetReport_ForbiddenForNonOwner(t *testing.T) {
 	svc := NewReportsService(&fakeReportsRepo{
 		board: domain.ReportBoardInfo{ID: "b1", OwnerID: "owner-1"},
 	})
@@ -39,7 +39,7 @@ func TestGetReport_ForbiddenForNonOwner(t *testing.T) {
 	require.ErrorIs(t, err, core_errors.ErrForbidden)
 }
 
-func TestGetReport_AggregatesAndEmptyBoard(t *testing.T) {
+func TestReportsService_GetReport_AggregatesAndEmptyBoard(t *testing.T) {
 	svc := NewReportsService(&fakeReportsRepo{
 		board: domain.ReportBoardInfo{ID: "b1", OwnerID: "owner-1"},
 		sections: []domain.SectionStat{

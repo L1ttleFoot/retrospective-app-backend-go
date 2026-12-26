@@ -7,16 +7,14 @@ import (
 )
 
 type User struct {
-	ID           string
-	TelegramID   *int64
-	Username     string
-	DisplayName  string
-	Password     string
-	AccessToken  string
-	RefreshToken string
-	Roles        []string
-	IsGuest      bool
-	CreatedAt    time.Time
+	ID          string
+	TelegramID  *int64
+	Username    string
+	DisplayName string
+	Password    string
+	Roles       []string
+	IsGuest     bool
+	CreatedAt   time.Time
 }
 
 type TelegramAuthData struct {
@@ -31,20 +29,16 @@ func NewUser(
 	username string,
 	displayName string,
 	password string,
-	accessToken string,
-	refreshToken string,
 	roles []string,
 	isGuest bool,
 ) User {
 	return User{
-		ID:           id,
-		Username:     username,
-		DisplayName:  displayName,
-		Password:     password,
-		AccessToken:  accessToken,
-		RefreshToken: refreshToken,
-		Roles:        roles,
-		IsGuest:      isGuest,
+		ID:          id,
+		Username:    username,
+		DisplayName: displayName,
+		Password:    password,
+		Roles:       roles,
+		IsGuest:     isGuest,
 	}
 }
 

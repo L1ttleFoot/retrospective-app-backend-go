@@ -28,10 +28,10 @@ func (s *SectionsService) CreateSections(ctx context.Context, sections []domain.
 		checkedBoards[section.BoardID] = struct{}{}
 	}
 
-	domainSections, err := s.sectionsRepository.CreateSections(ctx, sections)
+	sectionDomains, err := s.sectionsRepository.CreateSections(ctx, sections)
 	if err != nil {
 		return []domain.Section{}, fmt.Errorf("create sections %w", err)
 	}
 
-	return domainSections, nil
+	return sectionDomains, nil
 }

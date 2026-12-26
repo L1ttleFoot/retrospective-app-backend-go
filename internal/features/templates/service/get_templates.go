@@ -8,10 +8,10 @@ import (
 
 func (s *TemplatesService) GetTemplates(ctx context.Context, ownerId string) ([]domain.Template, error) {
 
-	domainTemplate, err := s.templateRepository.GetTemplates(ctx, ownerId)
+	templateDomains, err := s.templatesRepository.GetTemplates(ctx, ownerId)
 	if err != nil {
 		return []domain.Template{}, fmt.Errorf("get templates: %w", err)
 	}
 
-	return domainTemplate, nil
+	return templateDomains, nil
 }

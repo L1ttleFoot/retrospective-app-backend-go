@@ -23,7 +23,7 @@ func (h *UsersHandler) TelegramLoginUser(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	userDomain, err := h.usersService.LoginWithTelegram(ctx, request.IDToken)
+	userDomain, tokens, err := h.usersService.LoginWithTelegram(ctx, request.IDToken)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to login via telegram")
 		return
@@ -31,7 +31,7 @@ func (h *UsersHandler) TelegramLoginUser(w http.ResponseWriter, r *http.Request)
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     "refreshToken",
-		Value:    userDomain.RefreshToken,
+		Value:    tokens.RefreshToken,
 		Path:     "/api/auth",
 		HttpOnly: true,
 		Secure:   false,
@@ -44,7 +44,7 @@ func (h *UsersHandler) TelegramLoginUser(w http.ResponseWriter, r *http.Request)
 		Username:    userDomain.Username,
 		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
-		AccessToken: userDomain.AccessToken,
+		AccessToken: tokens.AccessToken,
 		IsGuest:     userDomain.IsGuest,
 	}
 

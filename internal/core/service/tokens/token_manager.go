@@ -24,6 +24,11 @@ type TokenClaims struct {
 	IsGuest bool
 }
 
+type TokenPair struct {
+	AccessToken  string
+	RefreshToken string
+}
+
 type TokenManager interface {
 	Generate(claims TokenClaims, tokenType TokenType, ttl time.Duration) (string, error)
 	Parse(token string, tokenType TokenType) (*TokenClaims, error)

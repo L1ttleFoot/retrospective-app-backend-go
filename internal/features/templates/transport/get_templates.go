@@ -8,17 +8,17 @@ import (
 	"time"
 )
 
-type TemplateSectionsResponse struct {
+type TemplateSectionResponse struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
 	Color string `json:"color"`
 }
 
 type TemplateItemResponse struct {
-	ID        string                     `json:"id"`
-	Title     string                     `json:"title"`
-	CreatedAt time.Time                  `json:"createdAt"`
-	Sections  []TemplateSectionsResponse `json:"sections"`
+	ID        string                    `json:"id"`
+	Title     string                    `json:"title"`
+	CreatedAt time.Time                 `json:"createdAt"`
+	Sections  []TemplateSectionResponse `json:"sections"`
 }
 
 type GetTemplatesResponse struct {
@@ -44,9 +44,9 @@ func (h *TemplatesHandler) GetTemplates(w http.ResponseWriter, r *http.Request) 
 
 	for _, template := range templateDomains {
 
-		sections := make([]TemplateSectionsResponse, 0, len(template.Sections))
+		sections := make([]TemplateSectionResponse, 0, len(template.Sections))
 		for _, s := range template.Sections {
-			sections = append(sections, TemplateSectionsResponse{
+			sections = append(sections, TemplateSectionResponse{
 				ID:    s.ID,
 				Title: s.Title,
 				Color: s.Color,

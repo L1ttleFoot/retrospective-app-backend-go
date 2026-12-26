@@ -10,7 +10,7 @@ import (
 	"go.uber.org/zap"
 )
 
-type BoardRespons struct {
+type BoardResponse struct {
 	ID        string    `json:"id"`
 	Title     string    `json:"title"`
 	OwnerID   string    `json:"ownerId"`
@@ -19,7 +19,7 @@ type BoardRespons struct {
 }
 
 type GetBoardsByOwnerIdResponse struct {
-	Boards []BoardRespons `json:"boards"`
+	Boards []BoardResponse `json:"boards"`
 }
 
 func (h *BoardsHandler) GetBoardsByOwnerId(w http.ResponseWriter, r *http.Request) {
@@ -33,16 +33,16 @@ func (h *BoardsHandler) GetBoardsByOwnerId(w http.ResponseWriter, r *http.Reques
 
 	responseHandler := core_response.NewResponseHandler(log, w)
 
-	boardDomain, err := h.boardsService.GetBoardsByOwnerId(ctx, claims.UserID)
+	boardDomains, err := h.boardsService.GetBoardsByOwnerId(ctx, claims.UserID)
 	if err != nil {
 		responseHandler.ErrorResponse(err, " failed to get boards list")
 		return
 	}
 
-	boardsRespons := make([]BoardRespons, len(boardDomain))
+	boardsResponse := make([]BoardResponse, len(boardDomains))
 
-	for i, v := range boardDomain {
-		boardsRespons[i] = BoardRespons{
+	for i, v := range boardDomains {
+		boardsResponse[i] = BoardResponse{
 			ID:        v.ID,
 			Title:     v.Title,
 			OwnerID:   v.OwnerID,
@@ -51,7 +51,7 @@ func (h *BoardsHandler) GetBoardsByOwnerId(w http.ResponseWriter, r *http.Reques
 		}
 	}
 
-	response := GetBoardsByOwnerIdResponse{Boards: boardsRespons}
+	response := GetBoardsByOwnerIdResponse{Boards: boardsResponse}
 
 	responseHandler.JsonResponse(response, http.StatusOK)
 }

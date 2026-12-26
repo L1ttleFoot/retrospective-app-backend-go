@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestLoginGuest_Success(t *testing.T) {
+func TestUsersService_LoginGuest_Success(t *testing.T) {
 	repository := &fakeUsersRepository{
 		guestUser: domain.User{
 			ID:          "g1",
@@ -25,7 +25,7 @@ func TestLoginGuest_Success(t *testing.T) {
 	tokenManager := &fakeTokenManager{}
 	service := NewUsersService(repository, fakeHasher{}, tokenManager, &fakeIDTokenVerifier{})
 
-	user, err := service.LoginGuest(context.Background(), "  Аня  ")
+	user, tokens, err := service.LoginGuest(context.Background(), "  Аня  ")
 	require.NoError(t, err)
 	require.Equal(t, 1, repository.guestCalls)
 	require.Equal(t, "Аня", repository.guestDisplayName)
@@ -33,8 +33,8 @@ func TestLoginGuest_Success(t *testing.T) {
 	require.Equal(t, "Аня", user.DisplayName)
 	require.True(t, user.IsGuest)
 	require.Equal(t, []string{"USER"}, user.Roles)
-	require.Equal(t, "generated-acc", user.AccessToken)
-	require.Equal(t, "generated-ref", user.RefreshToken)
+	require.Equal(t, "generated-acc", tokens.AccessToken)
+	require.Equal(t, "generated-ref", tokens.RefreshToken)
 
 	require.Len(t, tokenManager.generated, 2)
 	require.Equal(t, core_service_tokens.TokenClaims{UserID: "g1", Roles: []string{"USER"}, IsGuest: true}, tokenManager.generated[0].claims)
@@ -43,22 +43,22 @@ func TestLoginGuest_Success(t *testing.T) {
 	require.Equal(t, core_service_tokens.TypeRefresh, tokenManager.generated[1].tokenType)
 }
 
-func TestLoginGuest_BlankName(t *testing.T) {
+func TestUsersService_LoginGuest_BlankName(t *testing.T) {
 	repository := &fakeUsersRepository{}
 
 	service := NewUsersService(repository, fakeHasher{}, &fakeTokenManager{}, &fakeIDTokenVerifier{})
 
-	_, err := service.LoginGuest(context.Background(), "   ")
+	_, _, err := service.LoginGuest(context.Background(), "   ")
 	require.ErrorIs(t, err, core_errors.ErrInvalidArgument)
 	require.Equal(t, 0, repository.guestCalls)
 }
 
-func TestLoginGuest_TooLongName(t *testing.T) {
+func TestUsersService_LoginGuest_TooLongName(t *testing.T) {
 	repository := &fakeUsersRepository{}
 
 	service := NewUsersService(repository, fakeHasher{}, &fakeTokenManager{}, &fakeIDTokenVerifier{})
 
-	_, err := service.LoginGuest(context.Background(), strings.Repeat("я", 51))
+	_, _, err := service.LoginGuest(context.Background(), strings.Repeat("я", 51))
 	require.ErrorIs(t, err, core_errors.ErrInvalidArgument)
 	require.Equal(t, 0, repository.guestCalls)
 }

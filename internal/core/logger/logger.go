@@ -26,6 +26,7 @@ func NewLogger(config Config) (*Logger, error) {
 
 	zapConfig := zap.NewDevelopmentEncoderConfig()
 	zapConfig.EncodeTime = zapcore.TimeEncoderOfLayout("2006-01-02T15:04:05.000000")
+	zapConfig.ConsoleSeparator = "  |  "
 
 	zapEncoder := zapcore.NewConsoleEncoder(zapConfig)
 

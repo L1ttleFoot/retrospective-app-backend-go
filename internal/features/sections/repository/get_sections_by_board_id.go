@@ -17,11 +17,11 @@ func (r *SectionsRepository) GetSectionsByBoardId(ctx context.Context, boardId s
 		return []domain.Section{}, fmt.Errorf("get sections by board id: %w", err)
 	}
 
-	domainSections := make([]domain.Section, 0, len(rows))
+	sectionDomains := make([]domain.Section, 0, len(rows))
 
 	for _, row := range rows {
-		domainSections = append(domainSections, domain.NewSection(row.ID, row.Title, row.Color, row.BoardID, row.CreatedAt))
+		sectionDomains = append(sectionDomains, domain.NewSection(row.ID, row.Title, row.Color, row.BoardID, row.CreatedAt))
 	}
 
-	return domainSections, nil
+	return sectionDomains, nil
 }

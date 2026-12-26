@@ -28,7 +28,7 @@ func NewReportsHandler(
 	}
 }
 
-func (h *ReportsHandler) Router() []core_server.Route {
+func (h *ReportsHandler) Routes() []core_server.Route {
 	return []core_server.Route{
 		{
 			Method:     http.MethodGet,

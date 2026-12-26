@@ -14,7 +14,7 @@ func InitTemplates(
 ) *templates_transport.TemplatesHandler {
 
 	templatesRepository := templates_repository.NewTemplatesRepository(pool)
-	templatesService := templates_service.NewTemplateService(templatesRepository)
+	templatesService := templates_service.NewTemplatesService(templatesRepository)
 	templatesTransport := templates_transport.NewTemplatesHandler(templatesService, tokenManager)
 
 	return templatesTransport

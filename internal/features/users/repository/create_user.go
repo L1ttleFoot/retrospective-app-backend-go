@@ -1,4 +1,4 @@
-package user_repository
+package users_repository
 
 import (
 	"context"
@@ -25,26 +25,25 @@ func (r *UsersRepository) CreateUser(ctx context.Context, user domain.User) (dom
 		FROM new_user
 		JOIN roles ON roles.role = 'USER'
 	)
-	SELECT id FROM new_user;
+	SELECT id, is_guest FROM new_user;
 	`
 
 	row := r.pool.QueryRow(ctx, query, user.Username, user.Password)
 
-	var userModel UserModel
+	var id string
+	var isGuest bool
 
-	if err := row.Scan(&userModel.ID, &userModel.IsGuest); err != nil {
+	if err := row.Scan(&id, &isGuest); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("user scan error: %w", err))
 	}
 
 	userDomain := domain.NewUser(
-		userModel.ID,
+		id,
 		user.Username,
 		user.DisplayName,
 		"",
-		"",
-		"",
 		[]string{"USER"},
-		user.IsGuest,
+		isGuest,
 	)
 
 	return userDomain, nil

@@ -31,7 +31,7 @@ func (h *UsersHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 
 	refreshToken := cookie.Value
 
-	userDomain, err := h.usersService.RefreshTokens(ctx, refreshToken)
+	userDomain, tokens, err := h.usersService.RefreshTokens(ctx, refreshToken)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "refresh tokens error")
 		return
@@ -39,7 +39,7 @@ func (h *UsersHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     "refreshToken",
-		Value:    userDomain.RefreshToken,
+		Value:    tokens.RefreshToken,
 		HttpOnly: true,
 		Secure:   false,
 		SameSite: http.SameSiteLaxMode,
@@ -51,7 +51,7 @@ func (h *UsersHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 		Username:    userDomain.Username,
 		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
-		AccessToken: userDomain.AccessToken,
+		AccessToken: tokens.AccessToken,
 		IsGuest:     userDomain.IsGuest,
 	}
 

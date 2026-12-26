@@ -12,7 +12,7 @@ func (s *MessagesService) PinMessage(ctx context.Context, messageId, userId stri
 		return fmt.Errorf("get message by id: %w", err)
 	}
 
-	if err := s.authorizeMessage(ctx, message, userId, false); err != nil {
+	if err := s.CheckPermission(ctx, message, userId, false); err != nil {
 		return err
 	}
 
@@ -32,7 +32,7 @@ func (s *MessagesService) UnpinMessage(ctx context.Context, messageId, userId st
 		return fmt.Errorf("get message by id: %w", err)
 	}
 
-	if err := s.authorizeMessage(ctx, message, userId, false); err != nil {
+	if err := s.CheckPermission(ctx, message, userId, false); err != nil {
 		return err
 	}
 

@@ -1,4 +1,4 @@
-package user_repository
+package users_repository
 
 import (
 	"context"
@@ -52,13 +52,13 @@ func (f *fakeGuestPool) Begin(ctx context.Context) (pgx.Tx, error) {
 	return nil, nil
 }
 
-func TestUsersRepository_GuestAuth(t *testing.T) {
+func TestUsersRepository_CreateGuest(t *testing.T) {
 	pool := &fakeGuestPool{
 		row: &fakeGuestRow{id: "g1", displayName: "Аня"},
 	}
 	repository := NewUsersRepository(pool)
 
-	user, err := repository.GuestAuth(context.Background(), "Аня")
+	user, err := repository.CreateGuest(context.Background(), "Аня")
 	require.NoError(t, err)
 	require.Equal(t, "g1", user.ID)
 	require.Equal(t, "Аня", user.DisplayName)

@@ -60,12 +60,12 @@ func (h *BoardsHandler) EditBoard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	domainSections := make([]domain.Section, 0, len(request.Sections))
+	sectionDomains := make([]domain.Section, 0, len(request.Sections))
 	for _, s := range request.Sections {
-		domainSections = append(domainSections, domain.Section{ID: s.ID, Title: s.Title, Color: s.Color})
+		sectionDomains = append(sectionDomains, domain.Section{ID: s.ID, Title: s.Title, Color: s.Color})
 	}
 
-	board, sections, err := h.boardsService.EditBoard(ctx, boardId, claims.UserID, request.Title, domainSections)
+	board, sections, err := h.boardsService.EditBoard(ctx, boardId, claims.UserID, request.Title, sectionDomains)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to edit board")
 		return

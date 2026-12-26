@@ -7,7 +7,8 @@ import (
 	core_errors "golang-clean-server/internal/core/errors"
 )
 
-func (s *MessagesService) authorizeMessage(ctx context.Context, message domain.Message, userId string, authorAllowed bool) error {
+func (s *MessagesService) CheckPermission(ctx context.Context, message domain.Message, userId string, authorAllowed bool) error {
+
 	if authorAllowed && message.AuthorID == userId {
 		return nil
 	}

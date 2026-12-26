@@ -30,7 +30,7 @@ func (h *NotificationHandler) SendNotification(body []byte) error {
 		CreatedAt: event.OccurredAt,
 	}
 
-	if err := h.telegramService.SendNotification(notification); err != nil {
+	if err := h.notificationService.SendNotification(notification); err != nil {
 		return fmt.Errorf("send notification: %w", err)
 	}
 

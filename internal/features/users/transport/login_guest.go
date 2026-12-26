@@ -12,15 +12,6 @@ type LoginGuestRequest struct {
 	DisplayName string `json:"displayName" validate:"required"`
 }
 
-type LoginGuestResponse struct {
-	ID          string   `json:"id"`
-	Username    string   `json:"username"`
-	DisplayName string   `json:"displayName"`
-	AccessToken string   `json:"token"`
-	Roles       []string `json:"roles"`
-	IsGuest     bool     `json:"isGuest"`
-}
-
 func (h *UsersHandler) LoginGuest(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
@@ -36,7 +27,7 @@ func (h *UsersHandler) LoginGuest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userDomain, err := h.usersService.LoginGuest(ctx, request.DisplayName)
+	userDomain, tokens, err := h.usersService.LoginGuest(ctx, request.DisplayName)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to login as a guest")
 		return
@@ -44,7 +35,7 @@ func (h *UsersHandler) LoginGuest(w http.ResponseWriter, r *http.Request) {
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     "refreshToken",
-		Value:    userDomain.RefreshToken,
+		Value:    tokens.RefreshToken,
 		Path:     "/api/auth",
 		HttpOnly: true,
 		Secure:   false,
@@ -52,13 +43,13 @@ func (h *UsersHandler) LoginGuest(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   int(core_service_tokens.RefreshTokenTTL.Seconds()),
 	})
 
-	response := LoginGuestResponse{
+	response := LoginUserResponse{
 		ID:          userDomain.ID,
 		Username:    userDomain.Username,
 		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
 		IsGuest:     userDomain.IsGuest,
-		AccessToken: userDomain.AccessToken,
+		AccessToken: tokens.AccessToken,
 	}
 
 	responseHandler.JsonResponse(response, http.StatusOK)

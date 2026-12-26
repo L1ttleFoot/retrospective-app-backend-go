@@ -6,15 +6,15 @@ import (
 )
 
 type TemplatesService struct {
-	templateRepository TemplateRepository
+	templatesRepository TemplatesRepository
 }
 
-type TemplateRepository interface {
+type TemplatesRepository interface {
 	CreateTemplate(ctx context.Context, template domain.Template) (domain.Template, error)
 	GetTemplates(ctx context.Context, ownerId string) ([]domain.Template, error)
 	DeleteTemplate(ctx context.Context, templateId string, authorId string) error
 }
 
-func NewTemplateService(templateRepository TemplateRepository) *TemplatesService {
-	return &TemplatesService{templateRepository: templateRepository}
+func NewTemplatesService(templatesRepository TemplatesRepository) *TemplatesService {
+	return &TemplatesService{templatesRepository: templatesRepository}
 }

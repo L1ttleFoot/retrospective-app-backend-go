@@ -44,7 +44,11 @@ func publishBatch(ctx context.Context, pool *pgxpool.Pool, writer *kafka.Writer)
 
 	rows, err := tx.Query(ctx, `
 		SELECT id, topic, key, payload FROM outbox
-		WHERE published_at IS NULL ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED
+		WHERE published_at IS NULL 
+		ORDER BY id 
+		LIMIT 100 
+		FOR UPDATE 
+		SKIP LOCKED
 	`)
 	if err != nil {
 		return fmt.Errorf("select outbox: %w", err)

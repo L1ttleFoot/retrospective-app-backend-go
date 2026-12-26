@@ -12,10 +12,10 @@ func (s *TemplatesService) CreateTemplate(ctx context.Context, template domain.T
 		return domain.Template{}, fmt.Errorf("validate template: %w", err)
 	}
 
-	domainTemplate, err := s.templateRepository.CreateTemplate(ctx, template)
+	templateDomain, err := s.templatesRepository.CreateTemplate(ctx, template)
 	if err != nil {
 		return domain.Template{}, fmt.Errorf("create template:%w", err)
 	}
 
-	return domainTemplate, nil
+	return templateDomain, nil
 }

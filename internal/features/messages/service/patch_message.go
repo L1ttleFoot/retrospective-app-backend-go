@@ -22,7 +22,7 @@ func (s *MessagesService) PatchMessage(ctx context.Context, messageId, userId st
 		return domain.Message{}, err
 	}
 
-	if err := s.authorizeMessage(ctx, currentMessage, userId, true); err != nil {
+	if err := s.CheckPermission(ctx, currentMessage, userId, true); err != nil {
 		return domain.Message{}, err
 	}
 

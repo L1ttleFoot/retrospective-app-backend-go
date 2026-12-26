@@ -7,7 +7,7 @@ import (
 
 func (s *TemplatesService) DeleteTemplate(ctx context.Context, templateId string, userId string) error {
 
-	if err := s.templateRepository.DeleteTemplate(ctx, templateId, userId); err != nil {
+	if err := s.templatesRepository.DeleteTemplate(ctx, templateId, userId); err != nil {
 		return fmt.Errorf("delete template: %w", err)
 	}
 
