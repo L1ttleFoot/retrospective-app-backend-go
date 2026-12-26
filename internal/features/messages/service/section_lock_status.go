@@ -13,7 +13,7 @@ func (s *MessagesService) SectionLockStatus(ctx context.Context, sectionId strin
 	}
 
 	if locked {
-		return fmt.Errorf("%w: доска заблокирована, изменять сообщения нельзя", core_errors.ErrForbidden)
+		return fmt.Errorf("%w: доска заблокирована, изменять сообщения нельзя", core_errors.ErrLocked)
 	}
 
 	return nil

@@ -39,6 +39,9 @@ func (h *ResponseHandler) ErrorResponse(err error, message string) {
 	case errors.Is(err, core_errors.ErrUnauthorized):
 		statusCode = http.StatusUnauthorized
 		clientErrorText = "Не авторизован"
+	case errors.Is(err, core_errors.ErrLocked):
+		statusCode = http.StatusForbidden
+		clientErrorText = "Доска заблокирована"
 	case errors.Is(err, core_errors.ErrForbidden):
 		statusCode = http.StatusForbidden
 		clientErrorText = "Доступ запрещен"

@@ -12,6 +12,10 @@ func (s *MessagesService) PinMessage(ctx context.Context, messageId, userId stri
 		return fmt.Errorf("get message by id: %w", err)
 	}
 
+	if err := s.SectionLockStatus(ctx, message.SectionID); err != nil {
+		return err
+	}
+
 	if err := s.CheckPermission(ctx, message, userId, false); err != nil {
 		return err
 	}
@@ -30,6 +34,10 @@ func (s *MessagesService) UnpinMessage(ctx context.Context, messageId, userId st
 	message, err := s.messagesRepository.GetMessageById(ctx, messageId)
 	if err != nil {
 		return fmt.Errorf("get message by id: %w", err)
+	}
+
+	if err := s.SectionLockStatus(ctx, message.SectionID); err != nil {
+		return err
 	}
 
 	if err := s.CheckPermission(ctx, message, userId, false); err != nil {
