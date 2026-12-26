@@ -17,6 +17,9 @@ type mockMessagesRepository struct {
 	boardBySection      map[string]string
 	boardOwnerBySection map[string]string
 	lockedSections      map[string]bool
+	deleteCalls         int
+	pinCalls            int
+	unpinCalls          int
 }
 
 func newMockMessagesRepository() *mockMessagesRepository {
@@ -73,17 +76,20 @@ func (m *mockMessagesRepository) PatchMessage(ctx context.Context, message domai
 }
 
 func (m *mockMessagesRepository) DeleteMessage(ctx context.Context, messageId string) error {
+	m.deleteCalls++
 	delete(m.messages, messageId)
 	return nil
 }
 
 func (m *mockMessagesRepository) PinMessage(ctx context.Context, messageId string) error {
 
+	m.pinCalls++
 	return nil
 }
 
 func (m *mockMessagesRepository) UnpinMessage(ctx context.Context, messageId string) error {
 
+	m.unpinCalls++
 	return nil
 }
 
@@ -297,4 +303,46 @@ func TestMessagesService_PinMessage_AllowedForBoardOwner(t *testing.T) {
 	err := service.PinMessage(context.Background(), "1", "owner-1")
 
 	require.NoError(t, err)
+}
+
+func TestMessagesService_DeleteMessage_LockedBoard(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.lockedSections["s1"] = true
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
+
+	err := service.DeleteMessage(context.Background(), "1", "a1")
+
+	require.ErrorIs(t, err, core_errors.ErrLocked)
+	require.Equal(t, 0, mockRepo.deleteCalls)
+	require.Len(t, mockRepo.messages, 1)
+}
+
+func TestMessagesService_PinMessage_LockedBoard(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.lockedSections["s1"] = true
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+	mockRepo.boardOwnerBySection = map[string]string{"s1": "owner-1"}
+
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
+
+	err := service.PinMessage(context.Background(), "1", "owner-1")
+
+	require.ErrorIs(t, err, core_errors.ErrLocked)
+	require.Equal(t, 0, mockRepo.pinCalls)
+}
+
+func TestMessagesService_UnpinMessage_LockedBoard(t *testing.T) {
+	mockRepo := newMockMessagesRepository()
+	mockRepo.lockedSections["s1"] = true
+	mockRepo.messages["1"] = domain.NewMessage("1", "text", "a1", timeNow(), timeNow(), nil, "s1")
+	mockRepo.boardOwnerBySection = map[string]string{"s1": "owner-1"}
+
+	service := NewMessagesService(mockRepo, &mockEventBroadcaster{})
+
+	err := service.UnpinMessage(context.Background(), "1", "owner-1")
+
+	require.ErrorIs(t, err, core_errors.ErrLocked)
+	require.Equal(t, 0, mockRepo.unpinCalls)
 }

@@ -12,6 +12,10 @@ func (s *MessagesService) DeleteMessage(ctx context.Context, messageId, userId s
 		return fmt.Errorf("get message by id: %w", err)
 	}
 
+	if err := s.SectionLockStatus(ctx, message.SectionID); err != nil {
+		return err
+	}
+
 	if err := s.CheckPermission(ctx, message, userId, true); err != nil {
 		return err
 	}

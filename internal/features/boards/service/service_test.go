@@ -234,7 +234,7 @@ func TestBoardsService_DeleteBoard_NotFound(t *testing.T) {
 	require.ErrorIs(t, err, core_errors.ErrNotFound)
 }
 
-func TestBoardsService_GetBoardsByOwnderId(t *testing.T) {
+func TestBoardsService_GetBoardsByOwnerId(t *testing.T) {
 	mockRepo := newMockBoardsRepository()
 
 	mockRepo.boards["1"] = domain.NewBoard("1", "test-title-1", "o1", timeNow())
@@ -491,7 +491,7 @@ func TestBoardsService_EditBoard_Locked(t *testing.T) {
 
 	_, _, err := env.service.EditBoard(context.Background(), "b1", "owner-1", "Новое имя", nil)
 
-	require.ErrorIs(t, err, core_errors.ErrConflict)
+	require.ErrorIs(t, err, core_errors.ErrLocked)
 	require.Equal(t, 0, env.sections.editCalls)
 	require.Equal(t, 0, env.sections.deleteCalls)
 	require.Equal(t, "Старое имя", env.boards.boards["b1"].Title)

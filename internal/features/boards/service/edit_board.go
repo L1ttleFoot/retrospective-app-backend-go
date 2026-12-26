@@ -28,7 +28,7 @@ func (s *BoardsService) EditBoard(
 			return fmt.Errorf("edit board: %w", core_errors.ErrForbidden)
 		}
 		if board.IsLocked {
-			return fmt.Errorf("edit board: доска заблокирована: %w", core_errors.ErrConflict)
+			return fmt.Errorf("edit board: доска заблокирована: %w", core_errors.ErrLocked)
 		}
 		if err := board.Rename(title); err != nil {
 			return fmt.Errorf("rename board: %w", err)
