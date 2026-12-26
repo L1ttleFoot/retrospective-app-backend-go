@@ -74,5 +74,10 @@ func (h *MessagesHandler) Routes() []core_server.Route {
 			Handler:    h.SetReaction,
 			Middleware: []core_middleware.Middleware{core_middleware.Auth(h.tokenManager, false)},
 		},
+		{
+			Method:  http.MethodGet,
+			Path:    "/reactions",
+			Handler: h.GetReactionsDict,
+		},
 	}
 }
