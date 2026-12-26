@@ -17,7 +17,7 @@ func InitMessages(
 
 	messagerRepository := messages_repository.NewMessagesRepository(pool)
 	messagesService := messages_service.NewMessagesService(messagerRepository, eventBroker)
-	messagesTransport := messages_transport.NewMessagesTransport(messagesService, tokenManager)
+	messagesTransport := messages_transport.NewMessagesHandler(messagesService, tokenManager)
 
 	return messagesTransport
 }

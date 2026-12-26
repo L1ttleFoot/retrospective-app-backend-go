@@ -26,6 +26,8 @@ type MessagesRepository interface {
 	PinMessage(ctx context.Context, messageId string) error
 	UnpinMessage(ctx context.Context, messageId string) error
 	SetReaction(ctx context.Context, reactionName, messageId, authorId string) error
+
+	GetReactionsDict(ctx context.Context) ([]domain.Reaction, error)
 }
 
 func NewMessagesService(

@@ -21,9 +21,11 @@ type MessagesService interface {
 	PinMessage(ctx context.Context, messageId, userId string) error
 	UnpinMessage(ctx context.Context, messageId, userId string) error
 	SetReaction(ctx context.Context, reactionName, messageId, authorId string) error
+
+	GetReactionsDict(ctx context.Context) ([]domain.Reaction, error)
 }
 
-func NewMessagesTransport(
+func NewMessagesHandler(
 	messagesService MessagesService,
 	tokenManager core_service_tokens.TokenManager,
 ) *MessagesHandler {
@@ -33,7 +35,7 @@ func NewMessagesTransport(
 	}
 }
 
-func (h *MessagesHandler) Router() []core_server.Route {
+func (h *MessagesHandler) Routes() []core_server.Route {
 	return []core_server.Route{
 
 		{

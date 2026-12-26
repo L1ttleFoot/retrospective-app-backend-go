@@ -92,6 +92,10 @@ func (m *mockMessagesRepository) SetReaction(ctx context.Context, reaction strin
 	return nil
 }
 
+func (m *mockMessagesRepository) GetReactionsDict(ctx context.Context) ([]domain.Reaction, error) {
+	return []domain.Reaction{}, nil
+}
+
 type mockEventBroadcaster struct{}
 
 func (m *mockEventBroadcaster) Publish(boardID, eventType string, payload any) error {
@@ -148,7 +152,7 @@ func TestMessagesService_CreateMessage_LockedBoard(t *testing.T) {
 
 	_, err := service.CreateMessage(context.Background(), msg)
 
-	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.ErrorIs(t, err, core_errors.ErrLocked)
 	require.Empty(t, mockRepo.messages)
 }
 
@@ -216,7 +220,7 @@ func TestMessagesService_PatchMessage_LockedBoard(t *testing.T) {
 
 	_, err := service.PatchMessage(context.Background(), "1", "a1", patch)
 
-	require.ErrorIs(t, err, core_errors.ErrForbidden)
+	require.ErrorIs(t, err, core_errors.ErrLocked)
 	require.Equal(t, "text", mockRepo.messages["1"].Text)
 }
 

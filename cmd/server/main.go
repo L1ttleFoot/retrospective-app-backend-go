@@ -87,6 +87,7 @@ func main() {
 	sectionsTransport := core_init_features.InitSections(pool, tokenManager)
 	messagesTransport := core_init_features.InitMessages(pool, tokenManager, eventBroker)
 	templatesTransport := core_init_features.InitTemplates(pool, tokenManager)
+	adminTransport := core_init_features.InitAdmin(pool, tokenManager)
 
 	reportsTransport := core_init_features.InitReports(pool, tokenManager)
 
@@ -116,10 +117,12 @@ func main() {
 				usersTransport.Routes(),
 				boardsTransport.Routes(),
 				sectionsTransport.Routes(),
-				messagesTransport.Router(),
+				messagesTransport.Routes(),
 				templatesTransport.Routes(),
 
 				reportsTransport.Routes(),
+
+				adminTransport.Routes(),
 
 				eventBroker.Routes(),
 				prometheusTransport.Routes(),
