@@ -10,23 +10,27 @@ import (
 
 	"golang-clean-server/internal/core/domain"
 	core_logger "golang-clean-server/internal/core/logger"
+	core_service_tokens "golang-clean-server/internal/core/service/tokens"
 
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 )
 
 type fakeUsersService struct {
-	loginGuestUser  domain.User
-	loginGuestErr   error
-	loginGuestCalls int
-	loginGuestName  string
-	refreshUser     domain.User
-	refreshErr      error
-	refreshCalls    int
-	refreshToken    string
-	loginUserUser   domain.User
-	loginUserErr    error
-	loginUserCalls  int
+	loginGuestUser   domain.User
+	loginGuestTokens core_service_tokens.TokenPair
+	loginGuestErr    error
+	loginGuestCalls  int
+	loginGuestName   string
+	refreshUser      domain.User
+	refreshTokens    core_service_tokens.TokenPair
+	refreshErr       error
+	refreshCalls     int
+	refreshToken     string
+	loginUserUser    domain.User
+	loginUserTokens  core_service_tokens.TokenPair
+	loginUserErr     error
+	loginUserCalls   int
 }
 
 func (f *fakeUsersService) CreateUser(ctx context.Context, user domain.User) (domain.User, error) {
@@ -41,25 +45,25 @@ func (f *fakeUsersService) DeleteUser(ctx context.Context, userId string) error 
 	return nil
 }
 
-func (f *fakeUsersService) LoginUser(ctx context.Context, user domain.User) (domain.User, error) {
+func (f *fakeUsersService) LoginUser(ctx context.Context, user domain.User) (domain.User, core_service_tokens.TokenPair, error) {
 	f.loginUserCalls++
-	return f.loginUserUser, f.loginUserErr
+	return f.loginUserUser, f.loginUserTokens, f.loginUserErr
 }
 
-func (f *fakeUsersService) RefreshTokens(ctx context.Context, refreshToken string) (domain.User, error) {
+func (f *fakeUsersService) RefreshTokens(ctx context.Context, refreshToken string) (domain.User, core_service_tokens.TokenPair, error) {
 	f.refreshCalls++
 	f.refreshToken = refreshToken
-	return f.refreshUser, f.refreshErr
+	return f.refreshUser, f.refreshTokens, f.refreshErr
 }
 
-func (f *fakeUsersService) LoginWithTelegram(ctx context.Context, idToken string) (domain.User, error) {
-	return domain.User{}, nil
+func (f *fakeUsersService) LoginWithTelegram(ctx context.Context, idToken string) (domain.User, core_service_tokens.TokenPair, error) {
+	return domain.User{}, core_service_tokens.TokenPair{}, nil
 }
 
-func (f *fakeUsersService) LoginGuest(ctx context.Context, displayName string) (domain.User, error) {
+func (f *fakeUsersService) LoginGuest(ctx context.Context, displayName string) (domain.User, core_service_tokens.TokenPair, error) {
 	f.loginGuestCalls++
 	f.loginGuestName = displayName
-	return f.loginGuestUser, f.loginGuestErr
+	return f.loginGuestUser, f.loginGuestTokens, f.loginGuestErr
 }
 
 func newTestLogger() *core_logger.Logger {
@@ -85,11 +89,13 @@ func findCookie(cookies []*http.Cookie, name string) *http.Cookie {
 func TestUsersHandler_LoginGuest_Success(t *testing.T) {
 	service := &fakeUsersService{
 		loginGuestUser: domain.User{
-			ID:           "g1",
-			Username:     "",
-			DisplayName:  "Аня",
-			Roles:        []string{"USER"},
-			IsGuest:      true,
+			ID:          "g1",
+			Username:    "",
+			DisplayName: "Аня",
+			Roles:       []string{"USER"},
+			IsGuest:     true,
+		},
+		loginGuestTokens: core_service_tokens.TokenPair{
 			AccessToken:  "acc-token",
 			RefreshToken: "ref-token",
 		},
@@ -152,11 +158,13 @@ func TestUsersHandler_Routes_HasGuest(t *testing.T) {
 func TestUsersHandler_LoginUser_GuestFlagFalse(t *testing.T) {
 	service := &fakeUsersService{
 		loginUserUser: domain.User{
-			ID:           "u1",
-			Username:     "ivan",
-			DisplayName:  "Иван",
-			Roles:        []string{"USER"},
-			IsGuest:      false,
+			ID:          "u1",
+			Username:    "ivan",
+			DisplayName: "Иван",
+			Roles:       []string{"USER"},
+			IsGuest:     false,
+		},
+		loginUserTokens: core_service_tokens.TokenPair{
 			AccessToken:  "acc-token",
 			RefreshToken: "ref-token",
 		},
@@ -184,11 +192,13 @@ func TestUsersHandler_LoginUser_GuestFlagFalse(t *testing.T) {
 func TestUsersHandler_RefreshTokens_Guest(t *testing.T) {
 	service := &fakeUsersService{
 		refreshUser: domain.User{
-			ID:           "g1",
-			Username:     "",
-			DisplayName:  "Аня",
-			Roles:        []string{"USER"},
-			IsGuest:      true,
+			ID:          "g1",
+			Username:    "",
+			DisplayName: "Аня",
+			Roles:       []string{"USER"},
+			IsGuest:     true,
+		},
+		refreshTokens: core_service_tokens.TokenPair{
 			AccessToken:  "acc-token",
 			RefreshToken: "new-ref-token",
 		},

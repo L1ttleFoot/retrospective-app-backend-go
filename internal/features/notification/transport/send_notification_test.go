@@ -10,18 +10,18 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type fakeTelegramService struct {
+type fakeNotificationService struct {
 	sent []domain.Notification
 }
 
-func (f *fakeTelegramService) SendNotification(notification domain.Notification) error {
+func (f *fakeNotificationService) SendNotification(notification domain.Notification) error {
 	f.sent = append(f.sent, notification)
 	return nil
 }
 
-func TestSendNotification_SendsMessageCreated(t *testing.T) {
-	tg := &fakeTelegramService{}
-	handler := NewTelegramHandler(tg)
+func TestNotificationHandler_SendNotification_SendsMessageCreated(t *testing.T) {
+	tg := &fakeNotificationService{}
+	handler := NewNotificationHandler(tg)
 
 	err := handler.SendNotification([]byte(`{"type":"message.created","messageId":"m-1","text":"привет","occurredAt":"2026-12-13T10:00:00Z"}`))
 
@@ -31,9 +31,9 @@ func TestSendNotification_SendsMessageCreated(t *testing.T) {
 	require.True(t, tg.sent[0].CreatedAt.Equal(time.Date(2026, 12, 13, 10, 0, 0, 0, time.UTC)))
 }
 
-func TestSendNotification_SkipsOtherTypes(t *testing.T) {
-	tg := &fakeTelegramService{}
-	handler := NewTelegramHandler(tg)
+func TestNotificationHandler_SendNotification_SkipsOtherTypes(t *testing.T) {
+	tg := &fakeNotificationService{}
+	handler := NewNotificationHandler(tg)
 
 	err := handler.SendNotification([]byte(`{"type":"message.updated","messageId":"m-1","text":"x"}`))
 
@@ -41,23 +41,23 @@ func TestSendNotification_SkipsOtherTypes(t *testing.T) {
 	require.Empty(t, tg.sent)
 }
 
-type failingTelegramService struct{}
+type failingNotificationService struct{}
 
-func (failingTelegramService) SendNotification(domain.Notification) error {
+func (failingNotificationService) SendNotification(domain.Notification) error {
 	return errors.New("telegram down")
 }
 
-func TestSendNotification_ReturnsTelegramError(t *testing.T) {
-	handler := NewTelegramHandler(failingTelegramService{})
+func TestNotificationHandler_SendNotification_ReturnsError(t *testing.T) {
+	handler := NewNotificationHandler(failingNotificationService{})
 
 	err := handler.SendNotification([]byte(`{"type":"message.created","messageId":"m-1","text":"x","occurredAt":"2026-12-13T10:00:00Z"}`))
 
 	require.Error(t, err)
 }
 
-func TestSendNotification_InvalidJSON(t *testing.T) {
-	tg := &fakeTelegramService{}
-	handler := NewTelegramHandler(tg)
+func TestNotificationHandler_SendNotification_InvalidJSON(t *testing.T) {
+	tg := &fakeNotificationService{}
+	handler := NewNotificationHandler(tg)
 
 	err := handler.SendNotification([]byte(`not-json`))
 

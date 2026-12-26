@@ -44,7 +44,7 @@ func main() {
 
 	notificationRepository := notification_repository.NewNotificationRepository(tgConfig)
 	notificationService := notification_service.NewNotificationService(notificationRepository)
-	notificationHandler := notification_transport.NewTelegramHandler(notificationService)
+	notificationHandler := notification_transport.NewNotificationHandler(notificationService)
 
 	kafkaConfig := core_kafka.NewConfigMust()
 

@@ -18,10 +18,10 @@ type UsersService interface {
 	CreateUser(ctx context.Context, user domain.User) (domain.User, error)
 	PatchUser(ctx context.Context, id string, user domain.UserPatch) (domain.User, error)
 	DeleteUser(ctx context.Context, userId string) error
-	LoginUser(ctx context.Context, user domain.User) (domain.User, error)
-	RefreshTokens(ctx context.Context, refreshToken string) (domain.User, error)
-	LoginWithTelegram(ctx context.Context, idToken string) (domain.User, error)
-	LoginGuest(ctx context.Context, displayName string) (domain.User, error)
+	LoginUser(ctx context.Context, user domain.User) (domain.User, core_service_tokens.TokenPair, error)
+	RefreshTokens(ctx context.Context, refreshToken string) (domain.User, core_service_tokens.TokenPair, error)
+	LoginWithTelegram(ctx context.Context, idToken string) (domain.User, core_service_tokens.TokenPair, error)
+	LoginGuest(ctx context.Context, displayName string) (domain.User, core_service_tokens.TokenPair, error)
 }
 
 func NewUsersHandler(

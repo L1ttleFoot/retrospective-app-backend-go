@@ -114,19 +114,20 @@ func main() {
 			Prefix: "/api",
 			Routes: core_server.RoutesMerge(
 				usersTransport.Routes(),
-				boardsTransport.Router(),
+				boardsTransport.Routes(),
 				sectionsTransport.Routes(),
 				messagesTransport.Router(),
-				templatesTransport.Router(),
+				templatesTransport.Routes(),
+
+				reportsTransport.Routes(),
+
 				eventBroker.Routes(),
 				prometheusTransport.Routes(),
-
-				reportsTransport.Router(),
 			),
 		},
 		core_server.RouteGroup{
 			Prefix: "/exp",
-			Routes: expTransport.Router(),
+			Routes: expTransport.Routes(),
 		},
 	)
 

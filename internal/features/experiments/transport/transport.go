@@ -14,7 +14,7 @@ type ExperimentsService interface {
 	ExpHttp(ctx context.Context) error
 }
 
-func NewExpTransport(
+func NewExpHandler(
 	experimentsService ExperimentsService,
 ) *ExpHandler {
 	return &ExpHandler{
@@ -22,7 +22,7 @@ func NewExpTransport(
 	}
 }
 
-func (h *ExpHandler) Router() []core_server.Route {
+func (h *ExpHandler) Routes() []core_server.Route {
 	return []core_server.Route{
 		{
 			Method:  http.MethodGet,

@@ -1,4 +1,4 @@
-package user_repository
+package users_repository
 
 import (
 	"context"
@@ -22,18 +22,18 @@ func (r *UsersRepository) PatchUser(ctx context.Context, user domain.User) (doma
 
 	row := r.pool.QueryRow(ctx, query, user.Username, user.DisplayName, user.ID)
 
-	var userModel UserModel
+	var id string
+	var username string
+	var displayName string
 
-	if err := row.Scan(&userModel.ID, &userModel.Username, &userModel.DisplayName); err != nil {
+	if err := row.Scan(&id, &username, &displayName); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("scan error: %w", err))
 	}
 
 	userDomain := domain.NewUser(
-		userModel.ID,
-		userModel.Username,
-		userModel.DisplayName,
-		"",
-		"",
+		id,
+		username,
+		displayName,
 		"",
 		nil,
 		false,

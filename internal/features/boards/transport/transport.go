@@ -36,7 +36,7 @@ func NewBoardsHandler(
 	}
 }
 
-func (h *BoardsHandler) Router() []core_server.Route {
+func (h *BoardsHandler) Routes() []core_server.Route {
 	return []core_server.Route{
 		{
 			Method:  http.MethodPost,

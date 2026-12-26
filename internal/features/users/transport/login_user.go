@@ -40,7 +40,7 @@ func (h *UsersHandler) LoginUser(w http.ResponseWriter, r *http.Request) {
 
 	userDomain := domain.User{ID: "", Username: request.Username, Password: request.Password}
 
-	userDomain, err := h.usersService.LoginUser(ctx, userDomain)
+	userDomain, tokens, err := h.usersService.LoginUser(ctx, userDomain)
 
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to login")
@@ -49,7 +49,7 @@ func (h *UsersHandler) LoginUser(w http.ResponseWriter, r *http.Request) {
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     "refreshToken",
-		Value:    userDomain.RefreshToken,
+		Value:    tokens.RefreshToken,
 		Path:     "/api/auth",
 		HttpOnly: true,
 		Secure:   false,
@@ -62,7 +62,7 @@ func (h *UsersHandler) LoginUser(w http.ResponseWriter, r *http.Request) {
 		Username:    userDomain.Username,
 		DisplayName: userDomain.DisplayName,
 		Roles:       userDomain.Roles,
-		AccessToken: userDomain.AccessToken,
+		AccessToken: tokens.AccessToken,
 		IsGuest:     userDomain.IsGuest,
 	}
 

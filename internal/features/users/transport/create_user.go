@@ -38,7 +38,7 @@ func (h *UsersHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userDomain := domainFromDto(request)
+	userDomain := domainFromRequest(request)
 
 	userDomain, err := h.usersService.CreateUser(ctx, userDomain)
 
@@ -47,15 +47,15 @@ func (h *UsersHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := dtoFromDomain(userDomain)
+	response := responseFromDomain(userDomain)
 
 	responseHandler.JsonResponse(response, http.StatusCreated)
 }
 
-func domainFromDto(dto CreateUserRequest) domain.User {
-	return domain.NewUserUninit(dto.Username, dto.Password)
+func domainFromRequest(request CreateUserRequest) domain.User {
+	return domain.NewUserUninit(request.Username, request.Password)
 }
 
-func dtoFromDomain(user domain.User) CreateUserResponse {
+func responseFromDomain(user domain.User) CreateUserResponse {
 	return CreateUserResponse{ID: user.ID, Username: user.Username}
 }

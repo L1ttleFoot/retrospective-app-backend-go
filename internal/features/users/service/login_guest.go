@@ -11,39 +11,40 @@ import (
 	"unicode/utf8"
 )
 
-func (s *UsersService) LoginGuest(ctx context.Context, displayName string) (domain.User, error) {
+func (s *UsersService) LoginGuest(ctx context.Context, displayName string) (domain.User, core_service_tokens.TokenPair, error) {
 
 	name := strings.TrimSpace(displayName)
 	if name == "" || utf8.RuneCountInString(name) > 50 {
-		return domain.User{}, fmt.Errorf("display name: %w", core_errors.ErrInvalidArgument)
+		return domain.User{}, core_service_tokens.TokenPair{}, fmt.Errorf("display name: %w", core_errors.ErrInvalidArgument)
 	}
 
-	domainUser, err := s.usersRepository.GuestAuth(ctx, name)
+	userDomain, err := s.usersRepository.CreateGuest(ctx, name)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("login user as guest: %w", err)
+		return domain.User{}, core_service_tokens.TokenPair{}, fmt.Errorf("login user as guest: %w", err)
 	}
 
 	accessClaims := core_service_tokens.TokenClaims{
-		UserID:  domainUser.ID,
-		Roles:   domainUser.Roles,
+		UserID:  userDomain.ID,
+		Roles:   userDomain.Roles,
 		IsGuest: true,
 	}
 
 	accessToken, err := s.tokenManager.Generate(accessClaims, core_service_tokens.TypeAccess, 15*time.Minute)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("generate token: %w", err)
+		return domain.User{}, core_service_tokens.TokenPair{}, fmt.Errorf("generate token: %w", err)
 	}
 
-	refreshClaims := core_service_tokens.TokenClaims{UserID: domainUser.ID}
+	refreshClaims := core_service_tokens.TokenClaims{UserID: userDomain.ID}
 
 	refreshToken, err := s.tokenManager.Generate(refreshClaims, core_service_tokens.TypeRefresh, core_service_tokens.RefreshTokenTTL)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("generate token: %w", err)
+		return domain.User{}, core_service_tokens.TokenPair{}, fmt.Errorf("generate token: %w", err)
 	}
 
-	domainUser.AccessToken = accessToken
-	domainUser.RefreshToken = refreshToken
-	domainUser.IsGuest = true
+	userDomain.IsGuest = true
 
-	return domainUser, nil
+	return userDomain, core_service_tokens.TokenPair{
+		AccessToken:  accessToken,
+		RefreshToken: refreshToken,
+	}, nil
 }

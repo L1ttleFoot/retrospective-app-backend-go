@@ -35,7 +35,7 @@ func (r *SectionsRepository) CreateSections(ctx context.Context, sections []doma
 
 	br := tx.SendBatch(ctx, batch)
 
-	domainSections := make([]domain.Section, 0, len(sections))
+	sectionDomains := make([]domain.Section, 0, len(sections))
 
 	for i, v := range sections {
 
@@ -47,7 +47,7 @@ func (r *SectionsRepository) CreateSections(ctx context.Context, sections []doma
 			return nil, core_errors.FromPG(fmt.Errorf("scan section at index %d: %w", i, err))
 		}
 
-		domainSections = append(domainSections, domain.NewSection(s.ID, v.Title, v.Color, s.BoardID, s.CreatedAt))
+		sectionDomains = append(sectionDomains, domain.NewSection(s.ID, v.Title, v.Color, s.BoardID, s.CreatedAt))
 	}
 
 	if err := br.Close(); err != nil {
@@ -58,5 +58,5 @@ func (r *SectionsRepository) CreateSections(ctx context.Context, sections []doma
 		return nil, fmt.Errorf("commit sections tx: %w", err)
 	}
 
-	return domainSections, nil
+	return sectionDomains, nil
 }

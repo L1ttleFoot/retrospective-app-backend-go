@@ -10,13 +10,13 @@ import (
 	"time"
 )
 
-type SectionsItemRequest struct {
+type SectionItemRequest struct {
 	Title   string `json:"title"`
 	Color   string `json:"color"`
 	BoardID string `json:"boardId"`
 }
 
-type SectionsItemResponse struct {
+type SectionItemResponse struct {
 	ID      string `json:"id"`
 	Title   string `json:"title"`
 	Color   string `json:"color"`
@@ -24,11 +24,11 @@ type SectionsItemResponse struct {
 }
 
 type CreateSectionsRequest struct {
-	Sections []SectionsItemRequest `json:"sections" validate:"required"`
+	Sections []SectionItemRequest `json:"sections" validate:"required"`
 }
 
 type CreateSectionsResponse struct {
-	Sections []SectionsItemResponse `json:"sections"`
+	Sections []SectionItemResponse `json:"sections"`
 }
 
 func (h *SectionsHandler) CreateSections(w http.ResponseWriter, r *http.Request) {
@@ -47,23 +47,23 @@ func (h *SectionsHandler) CreateSections(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	domainSections := make([]domain.Section, 0, len(request.Sections))
+	sectionDomains := make([]domain.Section, 0, len(request.Sections))
 
 	for _, s := range request.Sections {
 		newSection := domain.NewSection("", s.Title, s.Color, s.BoardID, time.Time{})
-		domainSections = append(domainSections, newSection)
+		sectionDomains = append(sectionDomains, newSection)
 	}
 
-	domainSections, err := h.sectionsService.CreateSections(ctx, domainSections, claims.UserID)
+	sectionDomains, err := h.sectionsService.CreateSections(ctx, sectionDomains, claims.UserID)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create sections")
 		return
 	}
 
-	responseSections := make([]SectionsItemResponse, 0, len(domainSections))
+	responseSections := make([]SectionItemResponse, 0, len(sectionDomains))
 
-	for _, s := range domainSections {
-		responseSections = append(responseSections, SectionsItemResponse{ID: s.ID, Title: s.Title, Color: s.Color, BoardID: s.BoardID})
+	for _, s := range sectionDomains {
+		responseSections = append(responseSections, SectionItemResponse{ID: s.ID, Title: s.Title, Color: s.Color, BoardID: s.BoardID})
 	}
 
 	response := CreateSectionsResponse{

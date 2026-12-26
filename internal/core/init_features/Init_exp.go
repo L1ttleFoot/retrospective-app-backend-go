@@ -15,7 +15,7 @@ func InitExp() *exp_transport.ExpHandler {
 
 	expRepository := exp_gateway.NewExpRepository(baseUrl, client)
 	expService := exp_service.NewExpService(expRepository)
-	expTransport := exp_transport.NewExpTransport(expService)
+	expTransport := exp_transport.NewExpHandler(expService)
 
 	return expTransport
 }

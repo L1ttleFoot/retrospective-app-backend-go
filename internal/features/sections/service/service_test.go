@@ -10,20 +10,20 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type mockServiceRepository struct {
+type mockSectionsRepository struct {
 	messages map[string]domain.Message
 	sections map[string]domain.Section
 	owners   map[string]string
 }
 
-func newMockBoardsRepository() *mockServiceRepository {
-	return &mockServiceRepository{
+func newMockSectionsRepository() *mockSectionsRepository {
+	return &mockSectionsRepository{
 		sections: make(map[string]domain.Section),
 		messages: make(map[string]domain.Message),
 	}
 }
 
-func (r *mockServiceRepository) CreateSections(ctx context.Context, sections []domain.Section) ([]domain.Section, error) {
+func (r *mockSectionsRepository) CreateSections(ctx context.Context, sections []domain.Section) ([]domain.Section, error) {
 	if r.sections == nil {
 		r.sections = make(map[string]domain.Section)
 	}
@@ -35,7 +35,7 @@ func (r *mockServiceRepository) CreateSections(ctx context.Context, sections []d
 	return sections, nil
 }
 
-func (m *mockServiceRepository) GetMessagesBySectionId(ctx context.Context, sectionId string, userId *string) ([]domain.Message, error) {
+func (m *mockSectionsRepository) GetMessagesBySectionId(ctx context.Context, sectionId string, userId *string) ([]domain.Message, error) {
 	var result []domain.Message
 	for _, msg := range m.messages {
 		if msg.SectionID == sectionId {
@@ -45,7 +45,7 @@ func (m *mockServiceRepository) GetMessagesBySectionId(ctx context.Context, sect
 	return result, nil
 }
 
-func (m *mockServiceRepository) GetBoardOwnerId(ctx context.Context, boardId string) (string, error) {
+func (m *mockSectionsRepository) GetBoardOwnerId(ctx context.Context, boardId string) (string, error) {
 	return m.owners[boardId], nil
 }
 
@@ -55,7 +55,7 @@ func timeNow() time.Time {
 
 func TestSectionsService_CreateSections(t *testing.T) {
 
-	mockRepo := newMockBoardsRepository()
+	mockRepo := newMockSectionsRepository()
 	mockRepo.owners = map[string]string{"1": "u1"}
 
 	sections := []domain.Section{
@@ -75,7 +75,7 @@ func TestSectionsService_CreateSections(t *testing.T) {
 }
 
 func TestSectionsService_CreateSections_ForbiddenForStranger(t *testing.T) {
-	mockRepo := newMockBoardsRepository()
+	mockRepo := newMockSectionsRepository()
 	mockRepo.owners = map[string]string{"1": "u1"}
 
 	sections := []domain.Section{
@@ -91,7 +91,7 @@ func TestSectionsService_CreateSections_ForbiddenForStranger(t *testing.T) {
 }
 
 func TestSectionsService_GetMessagesBySectionId(t *testing.T) {
-	mockRepo := newMockBoardsRepository()
+	mockRepo := newMockSectionsRepository()
 	mockRepo.messages["1"] = domain.NewMessage("1", "msg1", "a1", timeNow(), timeNow(), nil, "s1")
 	mockRepo.messages["2"] = domain.NewMessage("2", "msg2", "a1", timeNow(), timeNow(), nil, "s1")
 	mockRepo.messages["3"] = domain.NewMessage("3", "msg3", "a1", timeNow(), timeNow(), nil, "s2")

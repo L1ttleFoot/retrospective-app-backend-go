@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-func (t *UsersHandler) LogoutUser(w http.ResponseWriter, r *http.Request) {
+func (h *UsersHandler) LogoutUser(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 

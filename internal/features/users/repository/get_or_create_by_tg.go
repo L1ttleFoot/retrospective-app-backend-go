@@ -1,4 +1,4 @@
-package user_repository
+package users_repository
 
 import (
 	"context"
@@ -40,20 +40,20 @@ func (r *UsersRepository) GetOrCreateByTelegramID(ctx context.Context, tgId int6
 	GROUP BY u.id, u.username, u.display_name;
 	`
 
-	var userModel UserModel
+	var id string
+	var username string
+	var displayName string
 	var roles []string
 
-	if err := r.pool.QueryRow(ctx, selectQuery, tgId).Scan(&userModel.ID, &userModel.Username, &userModel.DisplayName, &roles); err != nil {
+	if err := r.pool.QueryRow(ctx, selectQuery, tgId).Scan(&id, &username, &displayName, &roles); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("scan error: %w", err))
 	}
 
 	telegramID := tgId
 	userDomain := domain.NewUser(
-		userModel.ID,
-		userModel.Username,
-		userModel.DisplayName,
-		"",
-		"",
+		id,
+		username,
+		displayName,
 		"",
 		roles,
 		false,

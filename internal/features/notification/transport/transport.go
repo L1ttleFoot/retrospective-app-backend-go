@@ -3,13 +3,13 @@ package notification_transport
 import "golang-clean-server/internal/core/domain"
 
 type NotificationHandler struct {
-	telegramService TelegramService
+	notificationService NotificationService
 }
 
-type TelegramService interface {
+type NotificationService interface {
 	SendNotification(notification domain.Notification) error
 }
 
-func NewTelegramHandler(telegramService TelegramService) *NotificationHandler {
-	return &NotificationHandler{telegramService: telegramService}
+func NewNotificationHandler(notificationService NotificationService) *NotificationHandler {
+	return &NotificationHandler{notificationService: notificationService}
 }

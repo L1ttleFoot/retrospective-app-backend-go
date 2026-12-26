@@ -30,7 +30,7 @@ func NewTemplatesHandler(
 	}
 }
 
-func (h *TemplatesHandler) Router() []core_server.Route {
+func (h *TemplatesHandler) Routes() []core_server.Route {
 	return []core_server.Route{
 		{
 			Method:     http.MethodGet,

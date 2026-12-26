@@ -12,7 +12,7 @@ func (s *MessagesService) DeleteMessage(ctx context.Context, messageId, userId s
 		return fmt.Errorf("get message by id: %w", err)
 	}
 
-	if err := s.authorizeMessage(ctx, message, userId, true); err != nil {
+	if err := s.CheckPermission(ctx, message, userId, true); err != nil {
 		return err
 	}
 

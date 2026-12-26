@@ -1,4 +1,4 @@
-package user_repository
+package users_repository
 
 import repository_pool "golang-clean-server/internal/core/repository/pool"
 

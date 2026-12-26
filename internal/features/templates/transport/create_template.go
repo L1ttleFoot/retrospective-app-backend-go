@@ -48,7 +48,7 @@ func (h *TemplatesHandler) CreateTemplate(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	domainTemplates := domain.Template{
+	templateDomain := domain.Template{
 		Title:    request.Title,
 		AuthorID: claims.UserID,
 		Sections: make([]domain.TemplateSection, 0, len(request.Sections)),
@@ -57,22 +57,22 @@ func (h *TemplatesHandler) CreateTemplate(w http.ResponseWriter, r *http.Request
 	for _, v := range request.Sections {
 		newTemplateSection := domain.TemplateSection{Title: v.Title, Color: v.Color}
 
-		domainTemplates.Sections = append(domainTemplates.Sections, newTemplateSection)
+		templateDomain.Sections = append(templateDomain.Sections, newTemplateSection)
 	}
 
-	domainTemplates, err := h.templatesService.CreateTemplate(ctx, domainTemplates)
+	templateDomain, err := h.templatesService.CreateTemplate(ctx, templateDomain)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create template")
 		return
 	}
 
 	response := CreateTemplateResponse{
-		ID:       domainTemplates.ID,
-		Title:    domainTemplates.Title,
-		Sections: make([]SectionItemResponse, 0, len(domainTemplates.Sections)),
+		ID:       templateDomain.ID,
+		Title:    templateDomain.Title,
+		Sections: make([]SectionItemResponse, 0, len(templateDomain.Sections)),
 	}
 
-	for _, v := range domainTemplates.Sections {
+	for _, v := range templateDomain.Sections {
 		response.Sections = append(response.Sections, SectionItemResponse{
 			ID:    v.ID,
 			Title: v.Title,

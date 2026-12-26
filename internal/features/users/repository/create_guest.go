@@ -1,4 +1,4 @@
-package user_repository
+package users_repository
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-func (r *UsersRepository) GuestAuth(ctx context.Context, displayName string) (domain.User, error) {
+func (r *UsersRepository) CreateGuest(ctx context.Context, displayName string) (domain.User, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
@@ -28,16 +28,16 @@ func (r *UsersRepository) GuestAuth(ctx context.Context, displayName string) (do
 	SELECT id, display_name FROM new_user;
 	`
 
-	var domainUser domain.User
+	var userDomain domain.User
 
 	row := r.pool.QueryRow(ctx, query, displayName)
 
-	if err := row.Scan(&domainUser.ID, &domainUser.DisplayName); err != nil {
+	if err := row.Scan(&userDomain.ID, &userDomain.DisplayName); err != nil {
 		return domain.User{}, core_errors.FromPG(fmt.Errorf("user scan error: %w", err))
 	}
 
-	domainUser.Roles = []string{"USER"}
-	domainUser.IsGuest = true
+	userDomain.Roles = []string{"USER"}
+	userDomain.IsGuest = true
 
-	return domainUser, nil
+	return userDomain, nil
 }

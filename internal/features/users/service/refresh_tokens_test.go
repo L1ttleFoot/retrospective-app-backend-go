@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestRefreshTokens_KeepsGuestFlag(t *testing.T) {
+func TestUsersService_RefreshTokens_KeepsGuestFlag(t *testing.T) {
 	repository := &fakeUsersRepository{
 		getUser: domain.User{
 			ID:          "g1",
@@ -28,13 +28,13 @@ func TestRefreshTokens_KeepsGuestFlag(t *testing.T) {
 		&fakeIDTokenVerifier{},
 	)
 
-	user, err := service.RefreshTokens(context.Background(), "ref-token")
+	user, tokens, err := service.RefreshTokens(context.Background(), "ref-token")
 	require.NoError(t, err)
 	require.Equal(t, "g1", user.ID)
 	require.True(t, user.IsGuest)
 	require.Equal(t, []string{"USER"}, user.Roles)
-	require.Equal(t, "generated-acc", user.AccessToken)
-	require.Equal(t, "generated-ref", user.RefreshToken)
+	require.Equal(t, "generated-acc", tokens.AccessToken)
+	require.Equal(t, "generated-ref", tokens.RefreshToken)
 
 	require.Len(t, tokenManager.generated, 2)
 	require.Equal(t, core_service_tokens.TokenClaims{UserID: "g1", Roles: []string{"USER"}, IsGuest: true}, tokenManager.generated[0].claims)
