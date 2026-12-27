@@ -1,5 +1,6 @@
 services:
   go-app:
+    image: ghcr.io/l1ttlefoot/retrospective-app-backend-go:server
     build: .
     container_name: backend
     restart: unless-stopped
@@ -46,6 +47,7 @@ services:
       retries: 5
 
   notification-app:
+    image: ghcr.io/l1ttlefoot/retrospective-app-backend-go:notification
     container_name: notifications
     restart: unless-stopped
     build:
@@ -63,6 +65,7 @@ services:
         condition: service_completed_successfully
 
   moderation-app:
+    image: ghcr.io/l1ttlefoot/retrospective-app-backend-go:moderation
     container_name: moderation
     restart: unless-stopped
     build:
@@ -84,6 +87,7 @@ services:
         condition: service_completed_successfully
   
   exp-app:
+    image: ghcr.io/l1ttlefoot/retrospective-app-backend-go:exp
     container_name: exp
     restart: unless-stopped
     build:
