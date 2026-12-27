@@ -91,13 +91,3 @@ go build ./... && go vet ./... && go test ./...
 docker build --build-arg SERVER_PATH=cmd/server/main.go -t ghcr.io/l1ttlefoot/retrospective-app-backend-go:server .
 docker push ghcr.io/l1ttlefoot/retrospective-app-backend-go:server
 ```
-
-Стянуть и запустить готовые образы (свой компьютер или сервер):
-
-```bash
-docker compose pull && docker compose up -d
-```
-
-В `docker-compose.yaml` у сервисов одновременно `image:` и `build:`: `docker compose pull` берёт готовые образы из GHCR, а `make up` (`up --build`) по-прежнему собирает локально; `retro-frontend` в GHCR нет, он собирается из `../retrospective-app`.
-
-Пакет в GHCR по умолчанию приватный: для пула на сервере нужен `docker login ghcr.io` с токеном `read:packages` либо публикация пакета.
